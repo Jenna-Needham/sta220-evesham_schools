@@ -58,22 +58,36 @@ growth_long <- growth_clean |>
 
 ui <- fluidPage(
   
-  titlePanel("your title"),
-  p("For: who is making the decision"),
-  p("The decision: the one decision this dashboard helps with"),
+  titlePanel("Evesham Township Elementary School Performance Dashboard"),
+  
+  p("For: Evesham Township families, residents, and community members 
+    interested in understanding elementary school performance."),
+  
+  p("The decision: This dashboard is desinged to help readers compare
+    school-level academic proficiency and student growth across Evesham 
+    Township's six elementary schools and identify areas for further research"),
   
   selectInput(inputId = "pick", label = "Pick one:", choices = c("Grade 3", "Grade 4", "Grade 5")),
   
-  h3("Figure 1. title"),
+  h3("Figure 1. ELA and Math Proficiency Rates Vary Across Evesham Elementary Schools and Grade Levels"),
   plotOutput(outputId = "fig_1"),
-  p("a sentence or two saying what the figure shows."),
+  p("This figure compares school-level ELA and Math proficiency rates across the six Evesham Township
+    elementary schools. The dropdown menu allows readers to select Grade 3, Grade 4, or Grade 5 and compare
+    proficiency rates between subjects and schools within each grade."),
   
-  h3("Figure 2. title"),
+  h3("Figure 2. Student Growth Patterns Differ Between ELA and Math Across Evesham Elementary Schools"),
   plotOutput(outputId = "fig_2"),
-  p("a sentence or two saying what the figure shows."),
+  p("THis figure compares the median student growth percentiles in ELA and Math across the six Evesham Township
+    elementary schools. These measures provide an additional perspective on academic performance by examining 
+    student progress relative to peers with similar prior assessment scores."),
   
   h3("What this dashboard cannot tell you"),
-  p("the limits of your data.")
+  p("The data used is able to provide school-level summaries of academic performance and student growth for the 
+    2024-2025 school year. However, the data does not provide information about individual student outcomes 
+    or explain the reasons for differences between the schools. The proficiency growth measures capture different 
+    aspects of student academic performance and should not be interpreted as a single measure of a school's 
+    quality. Plus, the student growth data is presented at the school level rather than by grade. Both datasets
+    only use the 'All Students' group, and does not provide comparisons between or across subgroups.")
   
 )
 
