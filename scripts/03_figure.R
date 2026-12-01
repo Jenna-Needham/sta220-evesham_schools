@@ -7,7 +7,6 @@
 library(tidyverse)
 
 schools_merged <- read_csv("data/schools_merged.csv")
-schools_merged <- read_csv("app/data/schools_merged.csv")
 
 # Check data
 dim(schools_merged)
@@ -185,10 +184,12 @@ fig4
 ############                       SAVE FIGURES                        #########
 ################################################################################
 
-ggsave("grade3_performance.png", fig1)
+# Save the figures into the figures folder
 
-ggsave("grade4_performance.png", fig2)
+ggsave("figures/grade3_performance.png", fig1)
 
-ggsave("grade5_performance.png", fig3)
+ggsave("figures/grade4_performance.png", fig2)
 
-ggsave("student_growth.png", fig4)
+ggsave("figures/grade5_performance.png", fig3)
+
+ggsave("figures/student_growth.png", fig4)

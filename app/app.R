@@ -11,8 +11,48 @@ library(tidyverse)
 # Save your cleaned data in app/data/, then delete the # below.
 # Yes, you will have cleaned data in two places in your repo.
 
+# Load cleaned data
 schools_merged <- read_csv("data/schools_merged.csv")
 growth_clean <- read_csv("data/growth_clean.csv")
+
+
+# Prepare Math Proficiency Data ------------------------------------------------
+
+schools_long <- schools_merged |>
+  pivot_longer(
+    cols = c(ela_proficient, math_proficient),
+    names_to = "subject",
+    values_to = "proficiency"
+  ) |>
+  mutate(
+    subject = ifelse(subject == "ela_proficient", "ELA", "Math"),
+    proficiency = as.numeric(proficiency),
+    school_name = str_remove(school_name, " Elementary School")
+  )
+
+schools_long_math <- schools_long |>
+  filter(subject == "Math")
+
+
+# Prepare Student Growth Data --------------------------------------------------
+
+growth_long <- growth_clean |>
+  pivot_longer(
+    cols = c(
+      ela_median_student_growth_percentile_school,
+      math_median_student_growth_percentile_school
+    ),
+    names_to = "subject",
+    values_to = "growth"
+  ) |>
+  mutate(
+    subject = ifelse(
+      subject == "ela_median_student_growth_percentile_school",
+      "ELA",
+      "Math"
+    ),
+    school_name = str_remove(school_name, "Elementary School")
+  )
 
 # The UI (what the reader sees) ------------------------------------------------------------------
 
