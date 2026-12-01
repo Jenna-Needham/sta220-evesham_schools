@@ -77,7 +77,7 @@ ui <- fluidPage(
   
   h3("Figure 2. Student Growth Patterns Differ Between ELA and Math Across Evesham Elementary Schools"),
   plotOutput(outputId = "fig_2"),
-  p("THis figure compares the median student growth percentiles in ELA and Math across the six Evesham Township
+  p("This figure compares the median student growth percentiles in ELA and Math across the six Evesham Township
     elementary schools. These measures provide an additional perspective on academic performance by examining 
     student progress relative to peers with similar prior assessment scores."),
   
@@ -122,6 +122,7 @@ server <- function(input, output) {
   
   
   # Figure 2: Student growth
+  # Add vertical benchmark line at 50% 
   
   output$fig_2 <- renderPlot({
     
@@ -130,6 +131,7 @@ server <- function(input, output) {
       aes(x = growth, y = school_name, fill = subject)
     ) +
       geom_col(position = "dodge") +
+      geom_vline(xintercept = 50, color = "red", linetype = "dashed", size = 1) +
       labs(
         title = "Median Student Growth Across Evesham Schools",
         x = "Median Student Growth Percentile (%)",
