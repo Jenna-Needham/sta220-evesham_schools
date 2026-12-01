@@ -84,23 +84,24 @@ ui <- fluidPage(
 
 server <- function(input, output) {
   
-  # Figure 1: Math proficiency
+  # Figure 1: ELA and Math Proficiency
   
   output$fig_1 <- renderPlot({
     
-    fig_data <- schools_long_math |>
+    fig_data <- schools_long |>
       filter(grade_test == input$pick)
     
     ggplot(
       fig_data,
-      aes(x = proficiency, y = school_name)
+      aes(x = proficiency, y = school_name, fill = subject)
     ) +
-      geom_col() +
+      geom_col(position = "dodge") +
       labs(
-        title = paste(input$pick, "Math Proficiency Across Evesham Schools"),
+        title = paste(input$pick, "ELA and Math Proficiency Across Evesham Schools"),
         x = "Proficiency (%)",
         y = "Elementary School",
-        caption = "Source: NJDOE, 2024–2025 School Performance Reports"
+        caption = "Source: NJDOE, 2024–2025 School Performance Reports",
+        fill = "Subject"
       )
     
   })
