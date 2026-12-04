@@ -8,6 +8,7 @@
 library(tidyverse)
 library(sf)
 library(tigris)
+library(dplyr)
 
 
 ################################################################################
@@ -98,6 +99,25 @@ evesham_tracts <- st_filter(
 
 dim(evesham_tracts)
 names(evesham_tracts)
+
+
+
+# Prepare ACS data for the map -----------------------------------------------
+
+acs_map_long <- evesham_tracts |>
+  pivot_longer(
+    cols = c(median_incomeE, median_home_valueE, median_rentE),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  mutate(
+    variable = recode(
+      variable,
+      "median_incomeE" = "Median Household Income",
+      "median_home_valueE" = "Median Owner-Occupied Home Value",
+      "median_rentE" = "Median Gross Rent"
+    )
+  )
 
 
 ################################################################################

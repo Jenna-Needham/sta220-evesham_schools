@@ -78,7 +78,15 @@ ui <- fluidPage(
   p("This map shows the location of Evesham Township within Burlington County
     and New Jersey."),
   
-  h3("Map 2. Median Household Income Across Evesham Census Tracts"),
+  selectInput(
+    inputId = "acs_variable",
+    label = "Select an ACS variable:",
+    choices = c(
+      "Median Household Income",
+      "Median Home Value",
+      "Median Gross Rent"
+    )
+  ),
   
   plotOutput(outputId = "map_2"),
   
@@ -146,30 +154,22 @@ server <- function(input, output) {
   })
   
   
-  # Map 2: Median household income
+  # Map 2: ACS Census Tract Data -----------------------------------------------
   
   output$map_2 <- renderPlot({
     
-    ggplot(evesham_tracts) +
-      geom_sf(
-        aes(fill = median_incomeE),
-        color = "white"
-      ) +
-      scale_fill_distiller(
-        palette = "Blues",
-        direction = 1
-      ) +
-      geom_sf(
-        data = evesham,
-        fill = NA,
-        color = "black"
+    map_data <- acs_map_long |>
+      filter(variable == input$acs_variable)
+    
+    ggplot(map_data) +
+      geom_sf(aes(fill = value), color = "white") +
+      scale_fill_viridis_c(
+        labels = scales::label_dollar()
       ) +
       labs(
-        title = "Median Household Income in Census Tracts Intersecting Evesham Township",
-        fill = "Median Income ($)",
-        caption = "Source: U.S. Census Bureau, 2024 ACS 5-Year Estimates"
-      ) +
-      theme_void()
+        title = paste(input$acs_variable, "Across Evesham Census Tracts"),
+        fill = "US Dollars"
+      )
     
   })
   
@@ -278,7 +278,6 @@ server <- function(input, output) {
   
   
 }
-
 
 # Run the App ------------------------------------------------------------------------------------
 
