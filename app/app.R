@@ -15,8 +15,7 @@ library(tidyverse)
 schools_merged <- read_csv("data/schools_merged.csv")
 growth_clean <- read_csv("data/growth_clean.csv")
 
-
-# Prepare Math Proficiency Data ------------------------------------------------
+# Prepare ELA and Math Proficiency Data -----------------------------------------
 
 schools_long <- schools_merged |>
   pivot_longer(
@@ -27,11 +26,13 @@ schools_long <- schools_merged |>
   mutate(
     subject = ifelse(subject == "ela_proficient", "ELA", "Math"),
     proficiency = as.numeric(proficiency),
+    state_proficiency = ifelse(
+      subject == "ELA",
+      as.numeric(ela_state),
+      as.numeric(math_state)
+    ),
     school_name = str_remove(school_name, " Elementary School")
   )
-
-schools_long_math <- schools_long |>
-  filter(subject == "Math")
 
 
 # Prepare Student Growth Data --------------------------------------------------
@@ -51,7 +52,8 @@ growth_long <- growth_clean |>
       "ELA",
       "Math"
     ),
-    school_name = str_remove(school_name, "Elementary School")
+    growth = as.numeric(growth),
+    school_name = str_remove(school_name, " Elementary School")
   )
 
 # The UI (what the reader sees) ------------------------------------------------------------------
@@ -67,13 +69,34 @@ ui <- fluidPage(
     school-level academic proficiency and student growth across Evesham 
     Township's six elementary schools and identify areas for further research"),
   
-  selectInput(inputId = "pick", label = "Pick one:", choices = c("Grade 3", "Grade 4", "Grade 5")),
+  # Maps -----------------------------------------------------------------------
+  
+  h3("Map 1. Evesham Township's Location in New Jersey"),
+  
+  plotOutput(outputId = "map_1"),
+  
+  p("This map shows the location of Evesham Township within Burlington County
+    and New Jersey."),
+  
+  h3("Map 2. Median Household Income Across Evesham Census Tracts"),
+  
+  plotOutput(outputId = "map_2"),
+  
+  p("Placeholder"),
+  
+  # Figure 1 -----------------------------------------------------------------------
+  
+  selectInput(
+    inputId = "pick",
+    label = "Select a grade:",
+    choices = c("Grade 3", "Grade 4", "Grade 5")
+  ),
   
   h3("Figure 1. ELA and Math Proficiency Rates Vary Across Evesham Elementary Schools and Grade Levels"),
   plotOutput(outputId = "fig_1"),
-  p("This figure compares school-level ELA and Math proficiency rates across the six Evesham Township
-    elementary schools. The dropdown menu allows readers to select Grade 3, Grade 4, or Grade 5 and compare
-    proficiency rates between subjects and schools within each grade."),
+  p("Placeholder"),
+  
+  # Figure 2 -----------------------------------------------------------------------
   
   h3("Figure 2. Student Growth Patterns Differ Between ELA and Math Across Evesham Elementary Schools"),
   plotOutput(outputId = "fig_2"),
@@ -94,53 +117,165 @@ ui <- fluidPage(
 
 # The Server (how the figures are made) ----------------------------------------------------------
 
-
-
 server <- function(input, output) {
   
-  # Figure 1: ELA and Math Proficiency
+  # Map 1: New Jersey location map
+  
+  output$map_1 <- renderPlot({
+    
+    ggplot(nj_counties) +
+      geom_sf(
+        fill = "gray95",
+        color = "gray70"
+      ) +
+      geom_sf(
+        data = burlington,
+        fill = "lightblue",
+        color = "steelblue"
+      ) +
+      geom_sf(
+        data = evesham,
+        fill = "orange",
+        color = "darkorange"
+      ) +
+      labs(
+        title = "Evesham Township Is Located in Burlington County, New Jersey"
+      ) +
+      theme_void()
+    
+  })
+  
+  
+  # Map 2: Median household income
+  
+  output$map_2 <- renderPlot({
+    
+    ggplot(evesham_tracts) +
+      geom_sf(
+        aes(fill = median_incomeE),
+        color = "white"
+      ) +
+      scale_fill_distiller(
+        palette = "Blues",
+        direction = 1
+      ) +
+      geom_sf(
+        data = evesham,
+        fill = NA,
+        color = "black"
+      ) +
+      labs(
+        title = "Median Household Income in Census Tracts Intersecting Evesham Township",
+        fill = "Median Income ($)",
+        caption = "Source: U.S. Census Bureau, 2024 ACS 5-Year Estimates"
+      ) +
+      theme_void()
+    
+  })
+  
+  
+  # Figure 1: ELA and Math Proficiency -------------------------------------------
   
   output$fig_1 <- renderPlot({
     
     fig_data <- schools_long |>
-      filter(grade_test == input$pick)
+      filter(grade_test == input$pick) |>
+      group_by(school_name) |>
+      mutate(
+        avg_proficiency = mean(proficiency, na.rm = TRUE)
+      ) |>
+      ungroup() |>
+      mutate(
+        school_name = reorder(school_name, avg_proficiency)
+      )
+    
+    state_lines <- fig_data |>
+      distinct(subject, state_proficiency)
     
     ggplot(
       fig_data,
       aes(x = proficiency, y = school_name, fill = subject)
     ) +
       geom_col(position = "dodge") +
+      geom_vline(
+        data = state_lines,
+        aes(
+          xintercept = state_proficiency,
+          linetype = subject
+        ),
+        color = "black",
+        linewidth = 0.9
+      ) +
+      scale_linetype_manual(
+        values = c("ELA" = "dashed", "Math" = "dotted"),
+        name = "Statewide Benchmark"
+      ) +
+      scale_x_continuous(
+        limits = c(0, 100),
+        breaks = seq(0, 100, 20)
+      ) +
       labs(
         title = paste(input$pick, "ELA and Math Proficiency Across Evesham Schools"),
-        x = "Proficiency (%)",
+        subtitle = "Schools are ordered by average ELA and Math proficiency.",
+        x = "Students Meeting or Exceeding Expectations (%)",
         y = "Elementary School",
-        caption = "Source: NJDOE, 2024–2025 School Performance Reports",
+        caption = "Dashed line: Statewide ELA proficiency. Dotted line: Statewide Math proficiency. Source: NJDOE, 2024-2025 School Performance Reports.",
         fill = "Subject"
       )
     
   })
   
   
-  # Figure 2: Student growth
-  # Add vertical benchmark line at 50% 
+  # Figure 2: Student Growth -----------------------------------------------------
   
   output$fig_2 <- renderPlot({
     
+    fig_data <- growth_long |>
+      group_by(school_name) |>
+      mutate(
+        avg_growth = mean(growth, na.rm = TRUE)
+      ) |>
+      ungroup() |>
+      mutate(
+        school_name = reorder(school_name, avg_growth)
+      )
+    
     ggplot(
-      growth_long,
+      fig_data,
       aes(x = growth, y = school_name, fill = subject)
     ) +
+      annotate(
+        "rect",
+        xmin = 35,
+        xmax = 65,
+        ymin = -Inf,
+        ymax = Inf,
+        fill = "gray85",
+        alpha = 0.5
+      ) +
       geom_col(position = "dodge") +
-      geom_vline(xintercept = 50, color = "red", linetype = "dashed", size = 1) +
+      geom_vline(
+        xintercept = c(35, 65),
+        linetype = "dashed",
+        color = "gray40"
+      ) +
+      scale_x_continuous(
+        limits = c(0, 100),
+        breaks = seq(0, 100, 20)
+      ) +
       labs(
-        title = "Median Student Growth Across Evesham Schools",
-        x = "Median Student Growth Percentile (%)",
+        title = "Student Growth Patterns Differ Between ELA and Math Across Evesham Schools",
+        x = "Median Student Growth Percentile (mSGP)",
         y = "Elementary School",
-        caption = "Source: NJDOE, 2024–2025 School Performance Reports",
+        caption = "Shaded area represents NJDOE's typical-growth range (35-64). 
+        The mSGP is the median of students' individual growth percentile ranks relative to 
+        academic peers with similar prior assessment scores. It is not a percentage increase in test scores. 
+        Source: NJDOE, 2024-2025 School Performance Reports.",
         fill = "Subject"
       )
     
   })
+  
   
 }
 

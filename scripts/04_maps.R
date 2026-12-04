@@ -1,41 +1,46 @@
-############                       MAP DATA                         ###########
+
+################################################################################
+############                       MAP DATA                         ##########
+################################################################################
 
 # Packages and Load the Data ---------------------------------------------------
 
 library(tidyverse)
 library(sf)
 library(tigris)
-library(tidycensus)
 
-# MAP 1: New Jersey Location ---------------------------------------------------
 
-# Download New Jersey's counties
+################################################################################
+############              MAP 1: NEW JERSEY LOCATION                  ##########
+################################################################################
+
+# Download New Jersey counties
 
 nj_counties <- counties(
-  state = "NJ", 
-  cb = TRUE, 
+  state = "NJ",
+  cb = TRUE,
   year = 2024
 )
 
-# Download New Jersey's towns 
+# Download New Jersey towns
 
 nj_towns <- county_subdivisions(
-  state = "NJ", 
-  cb = TRUE, 
+  state = "NJ",
+  cb = TRUE,
   year = 2024
 )
 
 # Keep Burlington County
 
-burlington <- nj_counties |> 
+burlington <- nj_counties |>
   filter(GEOID == "34005")
 
-# Keep Evesham Township 
+# Keep Evesham Township
 
-evesham <- nj_towns |> 
+evesham <- nj_towns |>
   filter(GEOID == "3400522110")
 
-# Check the results
+# Check data
 
 dim(nj_counties)
 dim(nj_towns)
@@ -43,17 +48,12 @@ dim(nj_towns)
 nrow(burlington)
 nrow(evesham)
 
-# MAP 2: ACS Census Tracts  ---------------------------------------------------
 
-# ACS variables 
+################################################################################
+############                  MAP 2: ACS CENSUS TRACTS                 ##########
+################################################################################
 
-acs_variables <- c(
-  median_income = "B19013_001",
-  median_home_value = "B25077_001",
-  median_rent = "B25064_001"
-)
-
-# Download Burlington County census tract boundaries 
+# Download Burlington County census tract boundaries
 
 burlington_tracts <- tracts(
   state = "NJ",
@@ -62,107 +62,51 @@ burlington_tracts <- tracts(
   year = 2024
 )
 
-# Download ACS data for Burlington County census tracts
+# Load ACS census tract data
 
-acs_tracts <- get_acs(
-  geography = "tract",
-  state = "NJ",
-  county = "Burlington",
-  variables = acs_variables,
-  year = 2024,
-  survey = "acs5",
-  output = "wide",
+acs_tracts <- read_csv(
+  "data/acs_tracts.csv",
+  col_types = cols(GEOID = col_character())
 )
 
+# Check data
 
-# Check the Data  ---------------------------------------------------
+dim(burlington_tracts)
+dim(acs_tracts)
+names(acs_tracts)
 
-# Check for any duplicate GEOIDs 
+# Combine ACS data with census tract boundaries
 
-acs_tracts |> 
-  count(GEOID) |> 
-  filter(n > 1)
-
-# Check whether each census tract has a matching record (expect 0 rows)
-
-burlington_tracts |>
-  st_drop_geometry() |> 
-  anti_join(acs_tracts, by = "GEOID")
-
-# Merge ACS Data with Census Tract Boundaries   ---------------------------------------------------
-
-# Keep the geographic shapes on the left side of the join 
-
-burlington_tracts <- burlington_tracts |> 
+burlington_tracts_acs <- burlington_tracts |>
   left_join(acs_tracts, by = "GEOID")
 
-# Keep Census Tracts that Intersect Evesham Township  ---------------------------------------------------
-
-# Make sure both geographic datasets use the same type of coordinate system 
+# Make sure both geographic datasets use the same coordinate system
 
 evesham <- st_transform(
-  evesham, 
-  st_crs(burlington_tracts)
+  evesham,
+  st_crs(burlington_tracts_acs)
 )
 
-# Identify the tracts that intersect Evesham
+# Keep census tracts that intersect Evesham Township
 
-tract_intersections <- st_intersects(
-  burlington_tracts, 
+evesham_tracts <- st_filter(
+  burlington_tracts_acs,
   evesham
 )
 
-# Keep only those census tracts
-
-evesham_tracts <- burlington_tracts[
-  lengths(tract_intersections) > 0, 
-]
-
-# Check the Results   ---------------------------------------------------
+# Check results
 
 dim(evesham_tracts)
 names(evesham_tracts)
 
-# SCHOOL LOCATIONS   ---------------------------------------------------
 
-# Load the school location dataset into the school locations script 
+################################################################################
+############                    SAVE MAP DATA                         ##########
+################################################################################
 
-school_locations <- read_csv(
-  "data/school_locations.csv"
-)
+# Save the geographic data for the dashboard
 
-# Convert the school locations into geographic points.
-
-school_points <- st_as_sf(
-  school_locations,
-  coords = c("longitude", "latitude"),
-  crs = 4326,
-  remove = FALSE
-)
-
-# Use the same coordinate system as the census tracts.
-
-school_points <- st_transform(
-  school_points,
-  st_crs(evesham_tracts)
-)
-
-
-# SAVE THE MAP DATA ------------------------------------------------------------
-
-# Save to data/
-
-saveRDS(nj_counties, "data/nj_counties_2024.rds")
-saveRDS(burlington, "data/burlington_2024.rds")
-saveRDS(evesham, "data/evesham_2024.rds")
-saveRDS(evesham_tracts, "data/evesham_tracts_2024.rds")
-saveRDS(school_points, "data/school_points.rds")
-
-
-# Save copies to app/data/
-
-saveRDS(nj_counties, "app/data/nj_counties_2024.rds")
-saveRDS(burlington, "app/data/burlington_2024.rds")
-saveRDS(evesham, "app/data/evesham_2024.rds")
-saveRDS(evesham_tracts, "app/data/evesham_tracts_2024.rds")
-saveRDS(school_points, "app/data/school_points.rds")
+st_write(nj_counties, "app/data/nj_counties.gpkg")
+st_write(burlington, "app/data/burlington.gpkg")
+st_write(evesham, "app/data/evesham.gpkg")
+st_write(evesham_tracts, "app/data/evesham_tracts.gpkg")

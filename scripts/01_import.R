@@ -18,9 +18,6 @@
 
 # Packages ---------------------------------------------------------------------------------------
 
-# install.packages("tidycensus")
-# install.packages("dplyr")
-
 library(tidycensus)
 library(dplyr)
 library(tidyverse)
@@ -95,15 +92,34 @@ acs_comparison <- bind_rows(
 # View results
 acs_comparison
 
-# SAVE THE DATA ---------------------------------------------------------------------------------------
+# BURLINGTON COUNTY CENSUS TRACTS ---------------------------------------------
 
-write.csv(
-  acs_comparison,
-  "data/acs_geographic_comparison_2024.csv",
-  row.names = FALSE
+# Download ACS data for the Burlington County census tracts
+
+acs_tracts <- get_acs(
+  geography = "tract",
+  state = "NJ",
+  county = "Burlington",
+  variables = acs_variables,
+  year = 2024,
+  survey = "acs5",
+  output = "wide"
 )
 
+# Check data
+
+dim(acs_tracts)
+names(acs_tracts)
+summary(acs_tracts)
+
+# Check for duplicate GEOIDs 
+
+acs_tracts |> 
+  count(GEOID) |> 
+  filter(n > 1)
+
 # LOAD NJDOE DATA ---------------------------------------------------------------------------------------
+
 # NJDOE Source, ELA Performance ---------------------------------------------------------------------------------------
 
 njdoe_ela <- read_csv(
@@ -196,30 +212,41 @@ dim(growth_clean)
 names(growth_clean)
 summary(growth_clean)
 
-# Save  -------------------------------------------------------------------------
+# SAVE THE DATA ----------------------------------------------------------------
 
-# Save to data/ ------------------------------------------------------------
+
+# ACS Geographic Comparison
 
 write_csv(
   acs_comparison,
   "data/acs_geographic_comparison_2024.csv"
 )
 
-# Save to app/data/ for Shiny app ------------------------------------------------------------
-
 write_csv(
   acs_comparison,
   "app/data/acs_geographic_comparison_2024.csv"
 )
 
-# Save to data/ ------------------------------------------------------------
+
+# ACS Census Tracts
+
+write_csv(
+  acs_tracts,
+  "data/acs_tracts.csv"
+)
+
+write_csv(
+  acs_tracts,
+  "app/data/acs_tracts.csv"
+)
+
+
+# ELA Performance
 
 write_csv(
   ela_clean,
   "data/ela_clean.csv"
 )
-
-# Save to app/data/ for Shiny app ------------------------------------------------------------
 
 write_csv(
   ela_clean,
@@ -227,27 +254,26 @@ write_csv(
 )
 
 
-# Save to data/ ------------------------------------------------------------
+# Math Performance
 
 write_csv(
   math_clean,
   "data/math_clean.csv"
 )
 
-# Save to app/data/ for Shiny app ------------------------------------------------------------
 write_csv(
   math_clean,
   "app/data/math_clean.csv"
 )
 
-# Save to data/ ------------------------------------------------------------
+
+# Student Growth
 
 write_csv(
   growth_clean,
   "data/growth_clean.csv"
 )
 
-# Save to app/data/ for Shiny app ------------------------------------------------------------
 write_csv(
   growth_clean,
   "app/data/growth_clean.csv"

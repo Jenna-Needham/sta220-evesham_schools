@@ -57,7 +57,15 @@ fig1
 ################################################################################
 
 grade3 <- schools_long |>
-  filter(grade_test == "Grade 3")
+  filter(grade_test == "Grade 3") |>
+  group_by(school_name) |>
+  mutate(
+    avg_proficiency = mean(proficiency, na.rm = TRUE)
+  ) |>
+  ungroup() |>
+  mutate(
+    school_name = reorder(school_name, avg_proficiency)
+  )
 
 write_csv(
   grade3,
@@ -84,7 +92,15 @@ fig1
 ################################################################################
 
 grade4 <- schools_long |>
-  filter(grade_test == "Grade 4")
+  filter(grade_test == "Grade 4") |>
+  group_by(school_name) |>
+  mutate(
+    avg_proficiency = mean(proficiency, na.rm = TRUE)
+  ) |>
+  ungroup() |>
+  mutate(
+    school_name = reorder(school_name, avg_proficiency)
+  )
 
 fig2 <- ggplot(
   grade4,
@@ -107,7 +123,15 @@ fig2
 ################################################################################
 
 grade5 <- schools_long |>
-  filter(grade_test == "Grade 5")
+  filter(grade_test == "Grade 5") |>
+  group_by(school_name) |>
+  mutate(
+    avg_proficiency = mean(proficiency, na.rm = TRUE)
+  ) |>
+  ungroup() |>
+  mutate(
+    school_name = reorder(school_name, avg_proficiency)
+  )
 
 fig3 <- ggplot(
   grade5,
@@ -184,12 +208,12 @@ fig4
 ############                       SAVE FIGURES                        #########
 ################################################################################
 
-# Save the figures into the figures folder
+# Save the figures into the output folder
 
-ggsave("figures/grade3_performance.png", fig1)
+ggsave("output/grade3_performance.png", fig1)
 
-ggsave("figures/grade4_performance.png", fig2)
+ggsave("output/grade4_performance.png", fig2)
 
-ggsave("figures/grade5_performance.png", fig3)
+ggsave("output/grade5_performance.png", fig3)
 
-ggsave("figures/student_growth.png", fig4)
+ggsave("output/student_growth.png", fig4)
