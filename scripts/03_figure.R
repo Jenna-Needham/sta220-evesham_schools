@@ -34,24 +34,6 @@ names(schools_long)
 summary(schools_long)
 
 
-# All Grades --------------------------------------------------------------
-schools_long_math <- schools_long |>
-  filter(subject == "Math")
-
-fig1 <- ggplot(
-  schools_long_math,
-  aes(x = school_name, y = proficiency, fill = grade_test)
-) +
-  geom_col() +
-  labs(
-    title = "Grade 3 ELA and Math Proficiency Across Evesham Schools",
-    x = "Elementary School",
-    y = "Proficiency (%)"
-  )
-
-fig1
-
-
 ################################################################################
 ############                       GRADE 3                            #########
 ################################################################################
@@ -67,16 +49,11 @@ grade3 <- schools_long |>
     school_name = reorder(school_name, avg_proficiency)
   )
 
-write_csv(
-  grade3,
-  "app/data/grade3.csv"
-)
-
 fig1 <- ggplot(
   grade3,
   aes(x = school_name, y = proficiency, fill = subject)
 ) +
-  geom_col(position = "stack") +
+  geom_col(position = "dodge") +
   labs(
     title = "Grade 3 ELA and Math Proficiency Across Evesham Schools",
     x = "Elementary School",
@@ -106,7 +83,7 @@ fig2 <- ggplot(
   grade4,
   aes(x = school_name, y = proficiency, fill = subject)
 ) +
-  geom_col(position = "stack") +
+  geom_col(position = "dodge") +
   labs(
     title = "Grade 4 ELA and Math Proficiency Across Evesham Schools",
     x = "Elementary School",
@@ -137,7 +114,7 @@ fig3 <- ggplot(
   grade5,
   aes(x = school_name, y = proficiency, fill = subject)
 ) +
-  geom_col(position = "stack") +
+  geom_col(position = "dodge") +
   labs(
     title = "Grade 5 ELA and Math Proficiency Across Evesham Schools",
     x = "Elementary School",

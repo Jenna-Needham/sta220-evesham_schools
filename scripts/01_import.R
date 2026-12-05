@@ -9,7 +9,7 @@
 # library(tidycensus)
 # library(dplyr)
 #
-# census_api_key("YOUR_API_KEY_HERE")
+# census_api_key("YOUR_API_KEY_HERE", install = TRUE)
 #
 # 3. Restart R
 #
@@ -19,7 +19,6 @@
 # Packages ---------------------------------------------------------------------------------------
 
 library(tidycensus)
-library(dplyr)
 library(tidyverse)
 
 # ACS variables to download
@@ -122,10 +121,15 @@ acs_tracts |>
 
 # NJDOE Source, ELA Performance ---------------------------------------------------------------------------------------
 
+# col_types = cols(school_code = col_character()) ensures that the school_code column is read as a character type
+# which is important for preserving leading zeros in school codes
+
 njdoe_ela <- read_csv(
-  "data/njdoe_2024-2025_ela_performance_test.csv"
+  "data/njdoe_2024-2025_ela_performance_test.csv",
+  col_types = cols(school_code = col_character())
 )
 
+ 
 # Three checks
 
 dim(njdoe_ela)
@@ -155,7 +159,8 @@ summary(ela_clean)
 # NJDOE Source, Math Performance ---------------------------------------------------------------------------------------
 
 njdoe_math <- read_csv(
-  "data/njdoe_2024-2025_math_performance_test.csv"
+  "data/njdoe_2024-2025_math_performance_test.csv",
+  col_types = cols(school_code = col_character())
 )
 
 # Three checks
@@ -186,7 +191,8 @@ summary(math_clean)
 # NJDOE Source, Overall Student Growth ---------------------------------------------------------------------------------------
 
 njdoe_student_growth <- read_csv(
-  "data/njdoe_2024-2025_student_growth_trends.csv"
+  "data/njdoe_2024-2025_student_growth_trends.csv",
+  col_types = cols(school_code = col_character())
 )
 
 # Three checks

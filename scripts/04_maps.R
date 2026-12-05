@@ -8,8 +8,6 @@
 library(tidyverse)
 library(sf)
 library(tigris)
-library(dplyr)
-
 
 ################################################################################
 ############              MAP 1: NEW JERSEY LOCATION                  ##########
@@ -126,7 +124,7 @@ acs_map_long <- evesham_tracts |>
 
 # Save the geographic data for the dashboard
 
-st_write(nj_counties, "app/data/nj_counties.gpkg")
-st_write(burlington, "app/data/burlington.gpkg")
-st_write(evesham, "app/data/evesham.gpkg")
-st_write(evesham_tracts, "app/data/evesham_tracts.gpkg")
+st_write(nj_counties, "app/data/nj_counties.gpkg", delete_dsn = TRUE)
+st_write(burlington, "app/data/burlington.gpkg", delete_dsn = TRUE)
+st_write(evesham, "app/data/evesham.gpkg", delete_dsn = TRUE)
+st_write(evesham_tracts, "app/data/evesham_tracts.gpkg", delete_dsn = TRUE)

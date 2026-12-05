@@ -16,7 +16,6 @@
 # Packages and Load the Data ---------------------------------------------------
 
 library(tidyverse)
-library(dplyr)
 
 # Source 1: ELA Performance ----------------------------------------------------
 
@@ -72,6 +71,14 @@ math |>
 anti_join(
   ela,
   math,
+  by = c("school_code", "school_year", "grade_test")
+)
+
+# Expect 0 rows: Every Math record should have a matching ELA record
+
+anti_join(
+  math,
+  ela,
   by = c("school_code", "school_year", "grade_test")
 )
 

@@ -4,6 +4,7 @@
 
 library(shiny)
 library(tidyverse)
+library(sf)
 
 
 # The Data ---------------------------------------------------------------------------------------
@@ -14,6 +15,13 @@ library(tidyverse)
 # Load cleaned data
 schools_merged <- read_csv("data/schools_merged.csv")
 growth_clean <- read_csv("data/growth_clean.csv")
+
+# Load Map Data ---------------------------------------------------------------
+
+nj_counties <- st_read("data/nj_counties.gpkg")
+burlington <- st_read("data/burlington.gpkg")
+evesham <- st_read("data/evesham.gpkg")
+evesham_tracts <- st_read("data/evesham_tracts.gpkg")
 
 # Prepare ELA and Math Proficiency Data -----------------------------------------
 
@@ -56,6 +64,23 @@ growth_long <- growth_clean |>
     school_name = str_remove(school_name, " Elementary School")
   )
 
+# Prepare ACS Data for Map ----------------------------------------------------
+
+acs_map_long <- evesham_tracts |>
+  pivot_longer(
+    cols = c(median_incomeE, median_home_valueE, median_rentE),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  mutate(
+    variable = recode(
+      variable,
+      median_incomeE = "Median Household Income",
+      median_home_valueE = "Median Owner-Occupied Home Value",
+      median_rentE = "Median Gross Rent"
+    )
+  )
+
 # The UI (what the reader sees) ------------------------------------------------------------------
 
 ui <- fluidPage(
@@ -83,7 +108,7 @@ ui <- fluidPage(
     label = "Select an ACS variable:",
     choices = c(
       "Median Household Income",
-      "Median Home Value",
+      "Median Owner-Occupied Home Value",
       "Median Gross Rent"
     )
   ),
@@ -153,7 +178,6 @@ server <- function(input, output) {
     
   })
   
-  
   # Map 2: ACS Census Tract Data -----------------------------------------------
   
   output$map_2 <- renderPlot({
@@ -163,13 +187,17 @@ server <- function(input, output) {
     
     ggplot(map_data) +
       geom_sf(aes(fill = value), color = "white") +
-      scale_fill_viridis_c(
-        labels = scales::label_dollar()
+      scale_fill_gradient(
+        low = "lightblue",
+        high = "steelblue",
+        labels = scales::label_dollar(),
+        name = "Median Estimate (USD)"
       ) +
+      coord_sf(datum = NA) +
       labs(
-        title = paste(input$acs_variable, "Across Evesham Census Tracts"),
-        fill = "US Dollars"
-      )
+        title = paste(input$acs_variable, "Across Evesham Census Tracts")
+      ) +
+      theme_void()
     
   })
   
@@ -278,6 +306,7 @@ server <- function(input, output) {
   
   
 }
+
 
 # Run the App ------------------------------------------------------------------------------------
 
