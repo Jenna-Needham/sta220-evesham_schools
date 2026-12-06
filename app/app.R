@@ -1,5 +1,6 @@
 # app.R
-# A base dashboard to edit for your final project. See "Using the Dashboard Template."
+# Evesham Township Elementary School Performance Dashboard 
+# This app presents school performance, student growth, and ACS community characteristics
 # Based on "Hello Shiny!" https://shiny.posit.co/r/gallery/start-simple/faithful/
 
 library(shiny)
@@ -8,9 +9,6 @@ library(sf)
 
 
 # The Data ---------------------------------------------------------------------------------------
-
-# Save your cleaned data in app/data/, then delete the # below.
-# Yes, you will have cleaned data in two places in your repo.
 
 # Load cleaned data
 schools_merged <- read_csv("data/schools_merged.csv")
@@ -94,7 +92,7 @@ ui <- fluidPage(
     school-level academic proficiency and student growth across Evesham 
     Township's six elementary schools and identify areas for further research"),
   
-  # Maps -----------------------------------------------------------------------
+  # Map 1  -----------------------------------------------------------------------
   
   h3("Map 1. Evesham Township's Location in New Jersey"),
   
@@ -102,6 +100,10 @@ ui <- fluidPage(
   
   p("This map shows the location of Evesham Township within Burlington County
     and New Jersey."),
+  
+  # Map 2 -----------------------------------------------------------------------
+  
+  h3("Map 2. Community Characteristics Across Evesham Township Census Tracts"),
   
   selectInput(
     inputId = "acs_variable",
@@ -115,7 +117,8 @@ ui <- fluidPage(
   
   plotOutput(outputId = "map_2"),
   
-  p("Placeholder"),
+  p("This map compares the selected American Community Survey (ACS) variables across Evesham Township's 
+    19 census tracts. Darker shading represents higher estimates."),
   
   # Figure 1 -----------------------------------------------------------------------
   
@@ -126,16 +129,22 @@ ui <- fluidPage(
   ),
   
   h3("Figure 1. ELA and Math Proficiency Rates Vary Across Evesham Elementary Schools and Grade Levels"),
+  
   plotOutput(outputId = "fig_1"),
-  p("Placeholder"),
+  
+  p("This figure compares the percentage of students meeting or exceeding expectations in ELA and Math across
+    the six Evesham Township elementary schools for the selected grade level. The dashed vertical line represents
+    statewide ELA proficiency, while the dotted vertical line represents statewide Math proficiency. Results reflect the
+    'All Students' group for the 2024-2025 school year."),
   
   # Figure 2 -----------------------------------------------------------------------
   
   h3("Figure 2. Student Growth Patterns Differ Between ELA and Math Across Evesham Elementary Schools"),
   plotOutput(outputId = "fig_2"),
-  p("This figure compares the median student growth percentiles in ELA and Math across the six Evesham Township
-    elementary schools. These measures provide an additional perspective on academic performance by examining 
-    student progress relative to peers with similar prior assessment scores."),
+  p("This figure compares the median student growth percentiles in ELA and Math across the six Evesham Township elementary schools. 
+    The dashed vertical lines identify the boundaries of NJDOE's typical student growth range, shown by the shaded area. These measures
+    provide an additional perspective on academic performance by examining student progress relative to peers with similar prior test 
+    scores."),
   
   h3("What this dashboard cannot tell you"),
   p("The data used is able to provide school-level summaries of academic performance and student growth for the 
@@ -295,9 +304,12 @@ server <- function(input, output) {
         title = "Student Growth Patterns Differ Between ELA and Math Across Evesham Schools",
         x = "Median Student Growth Percentile (mSGP)",
         y = "Elementary School",
-        caption = "Shaded area represents NJDOE's typical-growth range (35-64). 
-        The mSGP is the median of students' individual growth percentile ranks relative to 
-        academic peers with similar prior assessment scores. It is not a percentage increase in test scores. 
+        caption = "The dashed vertical lines represent the lower (35th percentile) and upper (65th percentile) boundaries 
+        of NJDOE's typical student growth range, represented by the shaded area (35th-64th percentiles). Values below this range
+        indicate lower student growth relative to peers, while values above this range indicate higher student growth. The mGSP is
+        the median of students' individual growth percentile relative to peers with similar prior test scores. It is not a percentage 
+        increase in test scores. 
+        
         Source: NJDOE, 2024-2025 School Performance Reports.",
         fill = "Subject"
       )
