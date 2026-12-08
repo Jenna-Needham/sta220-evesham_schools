@@ -93,12 +93,17 @@ evesham_tracts <- st_filter(
   evesham
 )
 
+# Clip census tracts to Evesham Township boundary
+
+evesham_tracts <- st_intersection(
+  evesham_tracts,
+  evesham
+)
+
 # Check results
 
 dim(evesham_tracts)
 names(evesham_tracts)
-
-
 
 # Prepare ACS data for the map -----------------------------------------------
 
@@ -116,7 +121,6 @@ acs_map_long <- evesham_tracts |>
       "median_rentE" = "Median Gross Rent"
     )
   )
-
 
 ################################################################################
 ############                    SAVE MAP DATA                         ##########

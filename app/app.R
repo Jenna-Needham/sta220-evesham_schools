@@ -40,7 +40,6 @@ schools_long <- schools_merged |>
     school_name = str_remove(school_name, " Elementary School")
   )
 
-
 # Prepare Student Growth Data --------------------------------------------------
 
 growth_long <- growth_clean |>
@@ -88,7 +87,7 @@ ui <- fluidPage(
   p("For: Evesham Township families, residents, and community members 
     interested in understanding elementary school performance."),
   
-  p("The decision: This dashboard is desinged to help readers compare
+  p("The decision: This dashboard is designed to help readers compare
     school-level academic proficiency and student growth across Evesham 
     Township's six elementary schools and identify areas for further research"),
   
@@ -99,7 +98,7 @@ ui <- fluidPage(
   plotOutput(outputId = "map_1"),
   
   p("This map shows the location of Evesham Township within Burlington County
-    and New Jersey."),
+    and New Jersey. Source: [ADD SOURCE]"),
   
   # Map 2 -----------------------------------------------------------------------
   
@@ -117,8 +116,12 @@ ui <- fluidPage(
   
   plotOutput(outputId = "map_2"),
   
-  p("This map compares the selected American Community Survey (ACS) variables across Evesham Township's 
-    19 census tracts. Darker shading represents higher estimates."),
+  p("This map compares three community characteristics across the 19 census tracts that intersect Evesham Township using the 
+    2024 American Community Survey (ACS) five-year estimates. The measures include median household income, median owner-occupied home 
+    value, and median gross rent. Darker shading on the map represents higher estimates. Some census tracts extend beyond Evesham Township, and 
+    the estimates represent the entire census tract rather than only the portion within the township.
+    
+    Source: U.S. Census Bureau, 2024 American Community Survey (ACS) five-year estimates"),
   
   # Figure 1 -----------------------------------------------------------------------
   
@@ -200,7 +203,7 @@ server <- function(input, output) {
         low = "lightblue",
         high = "steelblue",
         labels = scales::label_dollar(),
-        name = "Median Estimate (USD)"
+        name = "ACS Median Estimate (USD)"
       ) +
       coord_sf(datum = NA) +
       labs(
@@ -305,8 +308,8 @@ server <- function(input, output) {
         x = "Median Student Growth Percentile (mSGP)",
         y = "Elementary School",
         caption = "The dashed vertical lines represent the lower (35th percentile) and upper (65th percentile) boundaries 
-        of NJDOE's typical student growth range, represented by the shaded area (35th-64th percentiles). Values below this range
-        indicate lower student growth relative to peers, while values above this range indicate higher student growth. The mGSP is
+        of NJDOE's typical student growth range, represented by the shaded area (35th-65th percentiles). Values below this range
+        indicate lower student growth relative to peers, while values above this range indicate higher student growth. The mSGP is
         the median of students' individual growth percentile relative to peers with similar prior test scores. It is not a percentage 
         increase in test scores. 
         
