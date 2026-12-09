@@ -61,6 +61,9 @@ burlington_tracts <- tracts(
   year = 2024
 )
 
+# Check coordinate reference system
+st_crs(burlington_tracts)
+
 # Load ACS census tract data
 
 acs_tracts <- read_csv(
@@ -121,6 +124,57 @@ acs_map_long <- evesham_tracts |>
       "median_rentE" = "Median Gross Rent"
     )
   )
+
+# Load school location data -----------------------------------------------
+
+schools_location <- read_csv("data/school_locations.csv")
+
+# Check school location data
+
+dim(schools_location)
+names(schools_location)
+summary(schools_location)
+
+# Convert school coordinates into spatial points
+schools_sf <- st_as_sf(
+  schools_location,
+  coords = c("longitude", "latitude"),
+  crs = 4269
+)
+
+# Check coordinate reference systems 
+
+st_crs(schools_sf)
+st_crs(evesham_tracts)
+
+# Confirm that both datasets use the same CRS (coordinate reference systems)
+
+st_crs(schools_sf) == st_crs(evesham_tracts)
+
+
+# Create shortened school names for map labels (Map 2)
+
+schools_sf <- schools_sf |>
+  mutate(
+    school_label = recode(
+      school_name,
+      "Helen L Beeler" = "Beeler",
+      "Frances DeMasi Elementary School" = "DeMasi",
+      "Robert B Jaggard School" = "Jaggard",
+      "Marlton Elementary" = "Marlton",
+      "J Harold Van Zant" = "Van Zant",
+      "Richard L Rice School" = "Rice"
+    )
+  )
+
+# Verify school locations 
+
+nrow(schools_sf)
+
+
+schools_sf |>
+  st_drop_geometry() |>
+  select(school_name, school_label)
 
 ################################################################################
 ############                    SAVE MAP DATA                         ##########

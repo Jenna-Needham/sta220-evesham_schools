@@ -16,10 +16,10 @@ growth_clean <- read_csv("data/growth_clean.csv")
 
 # Load Map Data ---------------------------------------------------------------
 
-nj_counties <- st_read("data/nj_counties.gpkg")
-burlington <- st_read("data/burlington.gpkg")
-evesham <- st_read("data/evesham.gpkg")
-evesham_tracts <- st_read("data/evesham_tracts.gpkg")
+nj_counties <- st_read("app/data/nj_counties.gpkg")
+burlington <- st_read("app/data/burlington.gpkg")
+evesham <- st_read("app/data/evesham.gpkg")
+evesham_tracts <- st_read("app/data/evesham_tracts.gpkg")
 
 # Prepare ELA and Math Proficiency Data -----------------------------------------
 
@@ -98,7 +98,7 @@ ui <- fluidPage(
   plotOutput(outputId = "map_1"),
   
   p("This map shows the location of Evesham Township within Burlington County
-    and New Jersey. Source: [ADD SOURCE]"),
+    and New Jersey."),
   
   # Map 2 -----------------------------------------------------------------------
   
@@ -117,9 +117,8 @@ ui <- fluidPage(
   plotOutput(outputId = "map_2"),
   
   p("This map compares three community characteristics across the 19 census tracts that intersect Evesham Township using the 
-    2024 American Community Survey (ACS) five-year estimates. The measures include median household income, median owner-occupied home 
-    value, and median gross rent. Darker shading on the map represents higher estimates. Some census tracts extend beyond Evesham Township, and 
-    the estimates represent the entire census tract rather than only the portion within the township.
+    2024 American Community Survey (ACS) five-year estimates. The measures include median household income, median owner-occupied home value, and 
+    median gross rent. Darker shading on the map represents higher estimates.
     
     Source: U.S. Census Bureau, 2024 American Community Survey (ACS) five-year estimates"),
   
@@ -184,7 +183,8 @@ server <- function(input, output) {
         color = "darkorange"
       ) +
       labs(
-        title = "Evesham Township Is Located in Burlington County, New Jersey"
+        title = "Evesham Township Is Located in Burlington County, New Jersey",
+        caption = "Source: U.S. Census Bureau, 2024 Cartographic Boundary Files."
       ) +
       theme_void()
     
@@ -199,6 +199,17 @@ server <- function(input, output) {
     
     ggplot(map_data) +
       geom_sf(aes(fill = value), color = "white") +
+      geom_sf(
+        data = schools_sf,
+        color = "black",
+        size = 2
+      ) +
+      geom_sf_text(
+        data = schools_sf,
+        aes(label = school_label),
+        size = 4,
+        nudge_y = 0.005
+      ) +
       scale_fill_gradient(
         low = "lightblue",
         high = "steelblue",
@@ -207,7 +218,9 @@ server <- function(input, output) {
       ) +
       coord_sf(datum = NA) +
       labs(
-        title = paste(input$acs_variable, "Across Evesham Census Tracts")
+        title = paste(input$acs_variable, "Across Evesham Census Tracts"),
+        caption = "Source: U.S. Census Bureau, 2024 American Community Survey (ACS) five-year estimates. 
+        Census tract boundaries are from the 2024 Cartographic Boundary Files."
       ) +
       theme_void()
     
