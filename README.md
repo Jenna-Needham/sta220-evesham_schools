@@ -2,11 +2,13 @@
 
 ## What is this?
 
-This project is an interactive dashboard examining educational outcomes across the six elementary schools in Evesham Township, New Jersey (Marlton). 
+This project is an interactive dashboard examining educational outcomes across the six elementary schools in Evesham Township, New Jersey (Helen L. Beeler Elementary, Robert B. Jaggard Elementary, J. Harold Van Zant Elementary, Marlton Elementary, Frances S. DeMasi Elementary, and Richard L. Rice Elementary). 
 
-The dashboard compares schools using data from the New Jersey Department of Education, including mathematics and ELA proficiency, and student growth. It also aims to incorporate neighborhood and housing information to provide additional context in order to understand the differences across schools. 
+The dashboard compares these schools using data from the New Jersey Department of Education (NJDOE), including English Language Arts (ELA) and math proficiency and student growth. It also contains selected community/housing characteristics across census tracts that intersect Evesham Township to provide additional geographic context. 
 
-The intended audience is Evesham Township parents/families interested in understanding local elementary schools and which areas would be best to live in in order to foster growth among their young children. The dashboard is intended to support comparisons and inform discussions about educational outcomes. 
+The intended audience includes Evesham Township families and residents interested in understanding local elementary school performance and community characteristics. 
+
+**The decision:** How can Evesham Township families and residents compare school-level academic proficiency and student growth across the township's six elementary schools and use geographic information to inform further questions about its education? 
 
 ## Where did the data come from? 
 
