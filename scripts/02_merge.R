@@ -1,8 +1,5 @@
-################################################################################
-############                       MERGE DATA                         ##########
-################################################################################
-
-# This script will combine the cleaned ELA and Math datasets 
+# scripts/02_merge.R
+# This script combines the cleaned ELA and Math files into one table 
 
 # We will use: 
 #   data/ela_clean.csv
@@ -10,6 +7,9 @@
 #   data/growth_clean.csv
 
 # Our output will be: data/schools_merged.csv
+
+# Student growth is not merged because it has one row per school, while ELA and Math have one row 
+# per school and grade and growth cannot be split by grade. 
 
 # First run 01_import.R to create the cleaned datasets
 
@@ -41,7 +41,7 @@ dim(math)
 names(math)
 summary(math)
 
-# Source 3: Student Growth ----------------------------------------------------
+# Source 3: Student Growth (checked here, but not merged) ----------------------------------------------------
 
 growth <- read_csv(
   "data/growth_clean.csv",
@@ -64,6 +64,7 @@ ela |>
 math |>
   count(school_code, school_year, grade_test) |>
   filter(n > 1)
+
 # Can These Be Merged? ----------------------------------------------------------------
 
 # Expect 0 rows: Every ELA record should have a matching Math record
@@ -84,7 +85,8 @@ anti_join(
 
 # The Merge --------------------------------------------------------------------
 
-# Start with ELA, add Math by school code, year, and grade.
+# Start with ELA, add Math by school code, name, year, and grade.
+# Expect 18 rows and 10 columns: the same as ELA with the Math columns added 
 
 schools_merged <- ela |>
   select(
@@ -118,15 +120,5 @@ summary(schools_merged)
 
 # Save -------------------------------------------------------------------------
 
-write_csv(
-  schools_merged,
-  "data/schools_merged.csv"
-)
-
-# Save to app/data/ for the Shiny app ------------------------------------------------
-
-write_csv(
-  schools_merged,
-  "app/data/schools_merged.csv"
-)
-
+write_csv(schools_merged, "data/schools_merged.csv")
+write_csv(schools_merged, "app/data/schools_merged.csv")

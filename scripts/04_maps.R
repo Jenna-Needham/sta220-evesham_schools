@@ -1,7 +1,9 @@
+# scripts/04_maps.R
 
-################################################################################
-############                       MAP DATA                         ##########
-################################################################################
+# This script downloads the Census boundary files, joins the ACS tract data to the tract 
+# shapes, and saves the map data. 
+
+# Run scripts/01_import.R first to create the cleaned ACS data (data/acs_tracts.csv) and school location data (data/school_locations.csv)
 
 # Packages and Load the Data ---------------------------------------------------
 
@@ -9,9 +11,7 @@ library(tidyverse)
 library(sf)
 library(tigris)
 
-################################################################################
-############              MAP 1: NEW JERSEY LOCATION                  ##########
-################################################################################
+# Map 1: New Jersey location ------------------------------------------------
 
 # Download New Jersey counties
 
@@ -21,7 +21,7 @@ nj_counties <- counties(
   year = 2024
 )
 
-# Download New Jersey towns
+# Download New Jersey towns (Census calls them county subdivisions)
 
 nj_towns <- county_subdivisions(
   state = "NJ",
@@ -39,7 +39,8 @@ burlington <- nj_counties |>
 evesham <- nj_towns |>
   filter(GEOID == "3400522110")
 
-# Check data
+# Check data (expect 21 counties and 1 row each for Burlington and Evesham)
+# A wrong GEOID will return 0 rows, so check the GEOID if you get 0 rows.
 
 dim(nj_counties)
 dim(nj_towns)
@@ -47,10 +48,7 @@ dim(nj_towns)
 nrow(burlington)
 nrow(evesham)
 
-
-################################################################################
-############                  MAP 2: ACS CENSUS TRACTS                 ##########
-################################################################################
+# Map 2: ACS census tracts --------------------------------------------------
 
 # Download Burlington County census tract boundaries
 
@@ -64,23 +62,51 @@ burlington_tracts <- tracts(
 # Check coordinate reference system
 st_crs(burlington_tracts)
 
-# Load ACS census tract data
+# Load ACS census tract data (GEOID stays as text so the join matches)
 
 acs_tracts <- read_csv(
   "data/acs_tracts.csv",
   col_types = cols(GEOID = col_character())
 )
 
-# Check data
+# Three Checks 
 
 dim(burlington_tracts)
+names(burlington_tracts)
+
 dim(acs_tracts)
 names(acs_tracts)
+summary(acs_tracts)
 
-# Combine ACS data with census tract boundaries
+# Join check 1: is GEOID in both datasets? Expect 0 rows each
+
+burlington_tracts |> 
+  st_drop_geometry() |>
+  count(GEOID) |>
+  filter(n > 1)
+
+acs_tracts |>
+  count(GEOID) |>
+  filter(n > 1)
+
+# Join check 2: Does every tract have a match (expect 0 rows each) 
+
+burlington_tracts |>
+  st_drop_geometry() |>
+  anti_join(acs_tracts, by = join_by(GEOID))
+
+acs_tracts |>
+  anti_join(st_drop_geometry(burlington_tracts), by = join_by(GEOID))
+
+# Combine ACS data with census tract boundaries (the shapes go on the left so the result is still a map)
+# Expect the same number of rows as burlington_tracts
 
 burlington_tracts_acs <- burlington_tracts |>
   left_join(acs_tracts, by = "GEOID")
+
+# Check the join 
+dim(burlington_tracts_acs)
+names(burlington_tracts_acs)
 
 # Make sure both geographic datasets use the same coordinate system
 
@@ -103,33 +129,23 @@ evesham_tracts <- st_intersection(
   evesham
 )
 
-# Check results
+# Check results. Every tract listed here should be one you can find on the map
+# A tract only touches that only touches the township boundary will be clipped to the township boundary
 
 dim(evesham_tracts)
 names(evesham_tracts)
 
-# Prepare ACS data for the map -----------------------------------------------
+evesham_tracts |>
+  st_drop_geometry() |>
+  select(GEOID, median_incomeE, median_home_valueE, median_rentE)
 
-acs_map_long <- evesham_tracts |>
-  pivot_longer(
-    cols = c(median_incomeE, median_home_valueE, median_rentE),
-    names_to = "variable",
-    values_to = "value"
-  ) |>
-  mutate(
-    variable = recode(
-      variable,
-      "median_incomeE" = "Median Household Income",
-      "median_home_valueE" = "Median Owner-Occupied Home Value",
-      "median_rentE" = "Median Gross Rent"
-    )
-  )
+# School Locations -----------------------------------------------
 
-# Load school location data -----------------------------------------------
+# This file was made by hand. See the README for where the coordinates came from
 
 schools_location <- read_csv("data/school_locations.csv")
 
-# Check school location data
+# Three checks (expect six rows, one for each elementary school)
 
 dim(schools_location)
 names(schools_location)
@@ -142,35 +158,31 @@ schools_sf <- st_as_sf(
   crs = 4269
 )
 
-# Check coordinate reference systems 
+
+# Check the coordinate reference systems. This should be TRUE 
 
 st_crs(schools_sf)
 st_crs(evesham_tracts)
-
-# Confirm that both datasets use the same CRS (coordinate reference systems)
-
 st_crs(schools_sf) == st_crs(evesham_tracts)
-
 
 # Create shortened school names for map labels (Map 2)
 
+# Short school names for the map labels (they match the figures)
 schools_sf <- schools_sf |>
   mutate(
-    school_label = recode(
-      school_name,
-      "Helen L Beeler" = "Beeler",
-      "Frances DeMasi Elementary School" = "DeMasi",
-      "Robert B Jaggard School" = "Jaggard",
-      "Marlton Elementary" = "Marlton",
-      "J Harold Van Zant" = "Van Zant",
-      "Richard L Rice School" = "Rice"
+    school_label = case_when(
+      str_detect(school_name, "Beeler") ~ "Beeler",
+      str_detect(school_name, "DeMasi") ~ "DeMasi",
+      str_detect(school_name, "Jaggard") ~ "Jaggard",
+      str_detect(school_name, "Marlton") ~ "Marlton",
+      str_detect(school_name, "Van Zant") ~ "Van Zant",
+      str_detect(school_name, "Rice") ~ "Rice",
+      .default = school_name
     )
   )
 
-# Verify school locations 
-
+# Verify school locations (expect six schools and no school keeps its long name)
 nrow(schools_sf)
-
 
 schools_sf |>
   st_drop_geometry() |>
@@ -181,6 +193,13 @@ schools_sf |>
 ################################################################################
 
 # Save the geographic data for the dashboard
+
+# data/ is the project copy. app/data/ is the copy the Shiny app reads.
+st_write(nj_counties, "data/nj_counties.gpkg", delete_dsn = TRUE)
+st_write(burlington, "data/burlington.gpkg", delete_dsn = TRUE)
+st_write(evesham, "data/evesham.gpkg", delete_dsn = TRUE)
+st_write(evesham_tracts, "data/evesham_tracts.gpkg", delete_dsn = TRUE)
+st_write(schools_sf, "data/schools_sf.gpkg", delete_dsn = TRUE)
 
 st_write(nj_counties, "app/data/nj_counties.gpkg", delete_dsn = TRUE)
 st_write(burlington, "app/data/burlington.gpkg", delete_dsn = TRUE)

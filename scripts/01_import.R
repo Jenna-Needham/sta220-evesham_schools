@@ -29,7 +29,7 @@ acs_variables <- c(
   median_rent = "B25064_001"
 )
 
-# NEW JERSEY ---------------------------------------------------------------------------------------
+# ACS: New Jersey ---------------------------------------------------------------------------------------
 
 acs_nj <- get_acs(
   geography = "state", 
@@ -38,10 +38,10 @@ acs_nj <- get_acs(
   year = 2024, 
   survey = "acs5",
   output = "wide"
-) %>%
+) |>
   mutate(Geography = "New Jersey")
 
-# BURLINGTON COUNTY ---------------------------------------------------------------------------------------
+# ACS: Burlington County ---------------------------------------------------------------------------------------
 
 acs_burlington <- get_acs(
   geography = "county", 
@@ -50,11 +50,11 @@ acs_burlington <- get_acs(
   year = 2024, 
   survey = "acs5",
   output = "wide"
-) %>%
-  filter(GEOID == "34005") %>%
+) |>
+  filter(GEOID == "34005") |>
   mutate(Geography = "Burlington County")
 
-# EVESHAM TOWNSHIP ---------------------------------------------------------------------------------------
+# ACS: Evesham Township ---------------------------------------------------------------------------------------
 acs_evesham <- get_acs(
   geography = "county subdivision", 
   state = "NJ", 
@@ -63,11 +63,11 @@ acs_evesham <- get_acs(
   year = 2024, 
   survey = "acs5",
   output = "wide"
-) %>%
-  filter(GEOID == "3400522110") %>%
+) |>
+  filter(GEOID == "3400522110") |>
   mutate(Geography = "Evesham Township")
 
-# MARLTON CDP ---------------------------------------------------------------------------------------
+# ACS: Marlton CDP ---------------------------------------------------------------------------------------
 acs_marlton <- get_acs(
   geography = "place", 
   state = "NJ", 
@@ -75,11 +75,13 @@ acs_marlton <- get_acs(
   year = 2024, 
   survey = "acs5",
   output = "wide"
-) %>%
-  filter(GEOID == "3444100") %>%
+) |>
+  filter(GEOID == "3444100") |>
   mutate(Geography = "Marlton CDP")
 
-# COMBINE ACS DATA ---------------------------------------------------------------------------------------
+# Combine the four places ---------------------------------------------------------------------------------------
+
+# Stack the four tables on top of each other
 
 acs_comparison <- bind_rows(
   acs_nj,
@@ -88,10 +90,18 @@ acs_comparison <- bind_rows(
   acs_marlton
 )
 
-# View results
-acs_comparison
+# Three checks (expect four rows, one for each place)
 
-# BURLINGTON COUNTY CENSUS TRACTS ---------------------------------------------
+dim(acs_comparison)
+names(acs_comparison)
+summary(acs_comparison)
+
+# A filter on a GEOID returns 0 rows without an error if the code is wrong so confirm that each NAME is the place we meant 
+
+acs_comparison |>
+  select(Geography, GEOID, NAME)
+
+# ACS: Burlington County census tracts ---------------------------------------------
 
 # Download ACS data for the Burlington County census tracts
 
@@ -105,13 +115,13 @@ acs_tracts <- get_acs(
   output = "wide"
 )
 
-# Check data
+# Three checks
 
 dim(acs_tracts)
 names(acs_tracts)
 summary(acs_tracts)
 
-# Check for duplicate GEOIDs 
+# Check for duplicate GEOIDs (expect 0 rows)
 
 acs_tracts |> 
   count(GEOID) |> 
@@ -150,7 +160,7 @@ ela_clean <- njdoe_ela |>
     proficiency_rate_state
   )
 
-# Check cleaned data
+# Check cleaned data (expect 18 rows, one for each school in each grade (six schools, three grades))
 
 dim(ela_clean)
 names(ela_clean)
@@ -183,7 +193,7 @@ math_clean <- njdoe_math |>
     proficiency_rate_state
   )
 
-# Check cleaned data
+# Check cleaned data (expect 18 rows, one for each school in each grade (six schools, three grades))
 dim(math_clean)
 names(math_clean)
 summary(math_clean)
@@ -213,74 +223,31 @@ growth_clean <- njdoe_student_growth |>
     math_median_student_growth_percentile_school_category
   )
 
-# Check cleaned data
+# Check cleaned data (expect six rows, one for each school)
 dim(growth_clean)
 names(growth_clean)
 summary(growth_clean)
 
 # SAVE THE DATA ----------------------------------------------------------------
 
+# The app only reads the files that are also saved in app/data 
 
-# ACS Geographic Comparison
+# ACS geographic comparison (used by the app as a benchmark in Map 2)
 
-write_csv(
-  acs_comparison,
-  "data/acs_geographic_comparison_2024.csv"
-)
+write_csv(acs_comparison, "data/acs_comparison.csv")
+write_csv(acs_comparison, "app/data/acs_comparison.csv")
 
-write_csv(
-  acs_comparison,
-  "app/data/acs_geographic_comparison_2024.csv"
-)
+# ACS Census tracts (04_maps.R reads this one)
 
+write_csv(acs_tracts, "data/acs_tracts.csv")
 
-# ACS Census Tracts
+# ELA and math performance (02_merge.R reads these) 
 
-write_csv(
-  acs_tracts,
-  "data/acs_tracts.csv"
-)
+write_csv(ela_clean, "data/ela_clean.csv")
 
-write_csv(
-  acs_tracts,
-  "app/data/acs_tracts.csv"
-)
+write_csv(math_clean, "data/math_clean.csv")
 
+# Student growth (02_merge.R reads this and the app uses it)
 
-# ELA Performance
-
-write_csv(
-  ela_clean,
-  "data/ela_clean.csv"
-)
-
-write_csv(
-  ela_clean,
-  "app/data/ela_clean.csv"
-)
-
-
-# Math Performance
-
-write_csv(
-  math_clean,
-  "data/math_clean.csv"
-)
-
-write_csv(
-  math_clean,
-  "app/data/math_clean.csv"
-)
-
-
-# Student Growth
-
-write_csv(
-  growth_clean,
-  "data/growth_clean.csv"
-)
-
-write_csv(
-  growth_clean,
-  "app/data/growth_clean.csv"
-)
+write_csv(growth_clean, "data/growth_clean.csv")
+write_csv(growth_clean, "app/data/growth_clean.csv")

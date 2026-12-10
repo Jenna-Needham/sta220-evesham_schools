@@ -7,22 +7,37 @@ library(shiny)
 library(tidyverse)
 library(sf)
 
+# Load the data -------------------------------------------------------------
 
-# The Data ---------------------------------------------------------------------------------------
+# Codes stay text so leading zeros are not lost
 
-# Load cleaned data
-schools_merged <- read_csv("data/schools_merged.csv")
-growth_clean <- read_csv("data/growth_clean.csv")
+schools_merged <- read_csv(
+  "data/schools_merged.csv",
+  col_types = cols(school_code = col_character())
+)
 
-# Load Map Data ---------------------------------------------------------------
+growth_clean <- read_csv(
+  "data/growth_clean.csv",
+  col_types = cols(school_code = col_character())
+)
 
-nj_counties <- st_read("data/nj_counties.gpkg")
-burlington <- st_read("data/burlington.gpkg")
-evesham <- st_read("data/evesham.gpkg")
-evesham_tracts <- st_read("data/evesham_tracts.gpkg")
-schools_sf <- st_read("data/schools_sf.gpkg")
+acs_comparison <- read_csv(
+  "data/acs_geographic_comparison_2024.csv",
+  col_types = cols(GEOID = col_character())
+)
+
+
+# Load the map data ---------------------------------------------------------
+
+nj_counties <- read_sf("data/nj_counties.gpkg")
+burlington <- read_sf("data/burlington.gpkg")
+evesham <- read_sf("data/evesham.gpkg")
+evesham_tracts <- read_sf("data/evesham_tracts.gpkg")
+schools_sf <- read_sf("data/schools_sf.gpkg")
 
 # Prepare ELA and Math Proficiency Data -----------------------------------------
+
+# One row per school, grade, and subject
 
 schools_long <- schools_merged |>
   pivot_longer(
@@ -32,15 +47,9 @@ schools_long <- schools_merged |>
   ) |>
   mutate(
     subject = ifelse(subject == "ela_proficient", "ELA", "Math"),
-    proficiency = as.numeric(proficiency),
-    state_proficiency = ifelse(
-      subject == "ELA",
-      as.numeric(ela_state),
-      as.numeric(math_state)
-    ),
-    school_name = str_remove(school_name, " Elementary School")
-  )
-
+    state_proficiency = if_else(subject == "ELA", ela_state, math_state)
+)
+    
 # Prepare Student Growth Data --------------------------------------------------
 
 growth_long <- growth_clean |>
@@ -53,13 +62,7 @@ growth_long <- growth_clean |>
     values_to = "growth"
   ) |>
   mutate(
-    subject = ifelse(
-      subject == "ela_median_student_growth_percentile_school",
-      "ELA",
-      "Math"
-    ),
-    growth = as.numeric(growth),
-    school_name = str_remove(school_name, " Elementary School")
+    subject = if_else(subject == "ela_median_student_growth_percentile_school", "ELA", "Math")
   )
 
 # Prepare ACS Data for Map ----------------------------------------------------
@@ -71,13 +74,29 @@ acs_map_long <- evesham_tracts |>
     values_to = "value"
   ) |>
   mutate(
-    variable = recode(
-      variable,
-      median_incomeE = "Median Household Income",
-      median_home_valueE = "Median Owner-Occupied Home Value",
-      median_rentE = "Median Gross Rent"
+    variable = case_when(
+      variable == "median_incomeE" ~ "Median Household Income",
+      variable == "median_home_valueE" ~ "Median Owner-Occupied Home Value",
+      variable == "median_rentE" ~ "Median Gross Rent"
     )
   )
+
+# The same three estimates for New Jersey, Burlington County, Evesham Township, and Marlton
+# These are the benchmarks for the Map 2 caption 
+
+acs_benchmarks <- acs_comparison |>
+  pivot_longer(
+    cols = c(median_incomeE, median_home_valueE, median_rentE),
+    names_to = "variable",
+    values_to = "estimate"
+  ) |>
+  mutate(
+    variable = case_when(
+      variable == "median_incomeE" ~ "Median Household Income",
+      variable == "median_home_valueE" ~ "Median Owner-Occupied Home Value",
+      variable == "median_rentE" ~ "Median Gross Rent"
+    )  
+)
 
 # The UI (what the reader sees) ------------------------------------------------------------------
 
@@ -145,7 +164,7 @@ ui <- fluidPage(
   p("This figure compares school-level median student growth percentiles (mSGP) in ELA and math across the six elementary schools. The 
     mSGP represents the median student growth percentile among students in a school and compares their academic progress with that of peers who had
     similar prior test scores. This is not a percentage increase in test scores. The shaded area identifies NJDOE's typical student growth range, from the 
-    25th to the 65th percentile."),
+    35th to the 65th percentile."),
   
   h3("What this dashboard cannot tell you"),
   p("The data used is able to provide school-level summaries of academic performance and student growth for the 
