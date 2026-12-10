@@ -185,3 +185,13 @@ Four separate datasets were retrieved using 'get_acs()'. Each dataset used the 2
 - GEOID: 3444100
 - Filtered the place dataset to keep only Marlton Census-Designated Place (CDP)
 - Added a 'Geography' column to identify the dataset as "Marlton CDP". 
+
+## School Location Data
+
+The school location data was prepared using the full street addresses available in [INSERT SOURCE] 
+
+The six addresses were entered into the U.S. Census Bureau's Census Geocoder to obtain latitude and longitude coordinates. The resulting coordinates were organized into data/school_locations.csv, containing four variables: 
+- school_name
+- address
+- latitude
+- longitude
