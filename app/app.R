@@ -16,10 +16,11 @@ growth_clean <- read_csv("data/growth_clean.csv")
 
 # Load Map Data ---------------------------------------------------------------
 
-nj_counties <- st_read("app/data/nj_counties.gpkg")
-burlington <- st_read("app/data/burlington.gpkg")
-evesham <- st_read("app/data/evesham.gpkg")
-evesham_tracts <- st_read("app/data/evesham_tracts.gpkg")
+nj_counties <- st_read("data/nj_counties.gpkg")
+burlington <- st_read("data/burlington.gpkg")
+evesham <- st_read("data/evesham.gpkg")
+evesham_tracts <- st_read("data/evesham_tracts.gpkg")
+schools_sf <- st_read("data/schools_sf.gpkg")
 
 # Prepare ELA and Math Proficiency Data -----------------------------------------
 
@@ -82,14 +83,13 @@ acs_map_long <- evesham_tracts |>
 
 ui <- fluidPage(
   
-  titlePanel("Evesham Township Elementary School Performance Dashboard"),
+  titlePanel("Evesham Township Elementary Schools: Academic Performance, Student Growth, and Community Characteristics"),
   
-  p("For: Evesham Township families, residents, and community members 
-    interested in understanding elementary school performance."),
+  p(HTML("<b>Audience:</b> Evesham Township families, residents, and community members interested in comparing elementary school 
+    performance and understanding local community characteristics")),
   
-  p("The decision: This dashboard is designed to help readers compare
-    school-level academic proficiency and student growth across Evesham 
-    Township's six elementary schools and identify areas for further research"),
+  p(HTML("<b>The decision:</b> How can Evesham Township families and residents compare school-level academic proficiency and student 
+         growth across the township's six elementary schools and use geographic information to inform further questions about its education?")),
   
   # Map 1  -----------------------------------------------------------------------
   
@@ -97,8 +97,8 @@ ui <- fluidPage(
   
   plotOutput(outputId = "map_1"),
   
-  p("This map shows the location of Evesham Township within Burlington County
-    and New Jersey."),
+  p("Evesham Township is highlighted in orange within Burlington County, which is highlighted in blue within New Jersey. This map provides 
+    geographic context for the community and school information presented in the dashboard."),
   
   # Map 2 -----------------------------------------------------------------------
   
@@ -116,11 +116,10 @@ ui <- fluidPage(
   
   plotOutput(outputId = "map_2"),
   
-  p("This map compares three community characteristics across the 19 census tracts that intersect Evesham Township using the 
-    2024 American Community Survey (ACS) five-year estimates. The measures include median household income, median owner-occupied home value, and 
-    median gross rent. Darker shading on the map represents higher estimates.
-    
-    Source: U.S. Census Bureau, 2024 American Community Survey (ACS) five-year estimates"),
+  p("This map displays selected community and housing estimates across census tracts that intersect Evesham Township. Use the dropdown
+  menu to view median household income, median owner-occupied home value, or median gross rent. Darker shading represents higher estimates, while 
+  the black points and labels identify the locations of the six public elementary schools. Although the census tract shapes are clipped only for Evesham 
+  Township, the ACS estimates describe the entire census tract, including any areas outside the township."),
   
   # Figure 1 -----------------------------------------------------------------------
   
@@ -143,10 +142,10 @@ ui <- fluidPage(
   
   h3("Figure 2. Student Growth Patterns Differ Between ELA and Math Across Evesham Elementary Schools"),
   plotOutput(outputId = "fig_2"),
-  p("This figure compares the median student growth percentiles in ELA and Math across the six Evesham Township elementary schools. 
-    The dashed vertical lines identify the boundaries of NJDOE's typical student growth range, shown by the shaded area. These measures
-    provide an additional perspective on academic performance by examining student progress relative to peers with similar prior test 
-    scores."),
+  p("This figure compares school-level median student growth percentiles (mSGP) in ELA and math across the six elementary schools. The 
+    mSGP represents the median student growth percentile among students in a school and compares their academic progress with that of peers who had
+    similar prior test scores. This is not a percentage increase in test scores. The shaded area identifies NJDOE's typical student growth range, from the 
+    25th to the 65th percentile."),
   
   h3("What this dashboard cannot tell you"),
   p("The data used is able to provide school-level summaries of academic performance and student growth for the 
@@ -219,8 +218,8 @@ server <- function(input, output) {
       coord_sf(datum = NA) +
       labs(
         title = paste(input$acs_variable, "Across Evesham Census Tracts"),
-        caption = "Source: U.S. Census Bureau, 2024 American Community Survey (ACS) five-year estimates. 
-        Census tract boundaries are from the 2024 Cartographic Boundary Files."
+        caption = "Sources: U.S. Census Bureau, 2024 American Community Survey, five-year estimates (2020-2024); 2024 Cartographic Boundary Files.
+        Note that ACS estimates describe entire census tracts, even though the displayed boundaries are clipped to Evesham Township."
       ) +
       theme_void()
     
@@ -272,7 +271,8 @@ server <- function(input, output) {
         subtitle = "Schools are ordered by average ELA and Math proficiency.",
         x = "Students Meeting or Exceeding Expectations (%)",
         y = "Elementary School",
-        caption = "Dashed line: Statewide ELA proficiency. Dotted line: Statewide Math proficiency. Source: NJDOE, 2024-2025 School Performance Reports.",
+        caption = "Source: New Jersey Department of Education (NJDOE), 2024-2025 School Performance Reports
+        Vertical benchmark lines represent the corresponding New Jersey statewide proficiency rates for the selected grade",
         fill = "Subject"
       )
     
@@ -332,7 +332,6 @@ server <- function(input, output) {
     
   })
 }
-
 
 # Run the App ------------------------------------------------------------------------------------
 
