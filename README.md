@@ -30,7 +30,7 @@ Source: [NJDOE School Performance Reports - Downloadable Data] (https://www.nj.g
 
 The School database provides school-level information used to compare the six elementary schools. The District/State database provides additional data for comparison with broader benchmarks for education. 
 
-### Source 2: U.S. Census Bureau (if used) 
+### Source 2: U.S. Census Bureau
 
 Agency: U.S. Census Bureau 
 
@@ -48,6 +48,31 @@ Sources:
 - [Census API Key Registration] (https://api.census.gov/data/key_signup.html).
 
 The U.S. Census Bureau is the source of the original data. Any analysis, interpretations, or conclusions drawn from these data are the sole responsibility of the project author and do not necessarily represent the views of the U.S. Census Bureau.
+
+### Source 3: U.S. Census Bureau - 2024 Cartographic Boundary Files 
+
+Agency: U.S. Census Bureau 
+
+Dataset: 2024 Cartographic Boundary Files 
+
+Data year: 2024
+
+Data Collection: Geographic boundary data was accessed using the 'tigris' package in R
+
+Sources: 
+- [U.S. Census Bureau - Cartographic Boundary Files] (https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
+
+### Source 4: U.S. Census Bureau - Census Geocoder 
+
+Agency: U.S. Census Bureau 
+
+Tool: Census Geocoder 
+
+Purpose: Used to obtain the latitude and longitude coordinates for the six Evesham Township elementary school addresses 
+
+Address source: School-level database from [NJDOE School Performance Reports - Downloadable Data] (https://www.nj.gov/education/spr/download/) in the sheet: HeaderContact
+
+Source: [U.S. Census Bureau - Census Geocoder] (https://geocoding.geo.census.gov/geocoder/)
 
 ## Accessing the Data 
 
