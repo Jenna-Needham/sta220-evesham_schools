@@ -26,7 +26,7 @@ Files downloaded:
 
 Downloaded: 11/2/2026
 
-Source: [NJDOE School Performance Reports - Downloadable Data] (https://www.nj.gov/education/spr/download/). 
+Source: [NJDOE School Performance Reports - Downloadable Data](https://www.nj.gov/education/spr/download/). 
 
 The School database provides school-level information used to compare the six elementary schools. The District/State database provides additional data for comparison with broader benchmarks for education. 
 
@@ -43,9 +43,9 @@ Data Collection: Census API accessed through the 'tidycensus' package in R
 Downloaded: 11/2/2026
 
 Sources: 
-- [U.S. Census Bureau - data.census.gov] (https://data.census.gov/). 
-- [U.S. Census Bureau - 2024 ACS 5-Year Data] (https://www.census.gov/data/developers/data-sets/acs-5year/2024.html).
-- [Census API Key Registration] (https://api.census.gov/data/key_signup.html).
+- [U.S. Census Bureau - data.census.gov](https://data.census.gov/). 
+- [U.S. Census Bureau - 2024 ACS 5-Year Data](https://www.census.gov/data/developers/data-sets/acs-5year/2024.html).
+- [Census API Key Registration](https://api.census.gov/data/key_signup.html).
 
 The U.S. Census Bureau is the source of the original data. Any analysis, interpretations, or conclusions drawn from these data are the sole responsibility of the project author and do not necessarily represent the views of the U.S. Census Bureau.
 
@@ -60,7 +60,7 @@ Data year: 2024
 Data Collection: Geographic boundary data was accessed using the 'tigris' package in R
 
 Sources: 
-- [U.S. Census Bureau - Cartographic Boundary Files] (https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
+- [U.S. Census Bureau - Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
 
 ### Source 4: U.S. Census Bureau - Census Geocoder 
 
@@ -70,9 +70,9 @@ Tool: Census Geocoder
 
 Purpose: Used to obtain the latitude and longitude coordinates for the six Evesham Township elementary school addresses 
 
-Address source: School-level database from [NJDOE School Performance Reports - Downloadable Data] (https://www.nj.gov/education/spr/download/) in the sheet: HeaderContact
+Address source: School-level database from [NJDOE School Performance Reports - Downloadable Data](https://www.nj.gov/education/spr/download/) in the sheet: HeaderContact
 
-Source: [U.S. Census Bureau - Census Geocoder] (https://geocoding.geo.census.gov/geocoder/)
+Source: [U.S. Census Bureau - Census Geocoder](https://geocoding.geo.census.gov/geocoder/)
 
 ## Accessing the Data 
 
@@ -100,7 +100,7 @@ The tables used were B19013, B25
 The ACS download portion of the import script requires a Census API key 
 
 Before running the ACS data retrieval code: 
-1. Obtain a Census API key from the [U.S. Census Bureau API Key Registration Page] (https://api.census.gov/data/key_signup.html).
+1. Obtain a Census API key from the [U.S. Census Bureau API Key Registration Page](https://api.census.gov/data/key_signup.html).
 2. Register the key in R using the following commands in the CONSOLE:
 
 library(tidycensus) 
