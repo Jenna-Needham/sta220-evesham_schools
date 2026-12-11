@@ -31,6 +31,11 @@ acs_variables <- c(
 
 # ACS: New Jersey ---------------------------------------------------------------------------------------
 
+# mutate(Geography = "New Jersey") is used here because later, New Jersey, Burlington County, and Evesham Township 
+# will be combined into one dataset
+
+# output = "wide" puts estimates and margins-of-error into different columns
+
 acs_nj <- get_acs(
   geography = "state", 
   state = "NJ", 

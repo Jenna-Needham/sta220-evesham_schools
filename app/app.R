@@ -44,7 +44,7 @@ schools_long <- schools_merged |>
   ) |>
   mutate(
     subject = ifelse(subject == "ela_proficient", "ELA", "Math"),
-    state_proficiency = if_else(subject == "ELA", ela_state, math_state)
+    state_proficiency = ifelse(subject == "ELA", ela_state, math_state)
 )
     
 # Prepare Student Growth Data --------------------------------------------------
@@ -188,30 +188,30 @@ server <- function(input, output) {
       filter(variable == input$acs_variable)
     
     benchmark_text <- paste0(
-      benchmarks$Geography, ": ", scales::dollar(benchmarks$estimate), 
-      collapse = "; "
+      benchmarks$Geography, ": ", scales::dollar(benchmarks$estimate), # this formats the numbers into dollar amounts (instead of showing 82500 it shows as $82,500)
+      collapse = "; " # tells R to combine all geographic comparisons into one string, separted with semicolons
     )
     
     ggplot(map_data) +
       geom_sf(aes(fill = value), color = "white") +
-      geom_sf(
+      geom_sf( # this adds the school locations
         data = schools_sf,
         color = "black",
         size = 2
       ) +
-      geom_sf_text(
+      geom_sf_text( # this labels the elementary schools
         data = schools_sf,
         aes(label = school_label),
         size = 4,
         nudge_y = 0.005
       ) +
-      scale_fill_gradient(
+      scale_fill_gradient( # this establishes the color scale of the map
         low = "lightblue",
         high = "steelblue",
         labels = scales::label_dollar(),
         name = "ACS Median Estimate (USD)"
       ) +
-      coord_sf(datum = NA) +
+      coord_sf(datum = NA) + # this removes latitude and longitude from the map
       labs(
         title = paste(input$acs_variable, "Across Evesham Census Tracts"),
         subtitle = paste0(

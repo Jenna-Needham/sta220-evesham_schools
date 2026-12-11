@@ -81,11 +81,11 @@ grade3 <- schools_long |>
   filter(grade_test == "Grade 3") |>
   group_by(school_name) |>
   mutate(
-    avg_proficiency = mean(proficiency, na.rm = TRUE)
+    avg_proficiency = mean(proficiency, na.rm = TRUE) # combines ELA and math proficiency to get average
   ) |>
   ungroup() |>
   mutate(
-    school_name = reorder(school_name, avg_proficiency)
+    school_name = fct_reorder(school_name, avg_proficiency)
   )
 
 # The statewide rate for each subject, expect 2 rows (one ELA and one math)
@@ -99,10 +99,10 @@ fig_grade3 <- ggplot(
   grade3, 
   aes(x = proficiency, y = school_name, fill = subject) 
 ) +
-  geom_col(position = "dodge") + 
-  geom_vline(
+  geom_col(position = "dodge") + # dodge places the bars next to each other
+  geom_vline( # this is the benchmark line
     data = grade3_state, 
-    aes(xintercept = state_proficiency, linetype = subject),
+    aes(xintercept = state_proficiency, linetype = subject), # linetype tells R to use different lines for ELA and Math
     color = "black", 
     linewidth = 0.9
   ) +
@@ -278,14 +278,14 @@ fig_growth <- ggplot(
   growth_plot, 
   aes(x = growth, y = school_name, fill = subject)
 ) + 
-  annotate(
+  annotate( # this will create the shaded NJDOE benchmark on the graph
     "rect", 
     xmin = 35, 
     xmax = 65, 
     ymin = -Inf,
     ymax = Inf, 
     fill = "gray85", 
-    alpha = 0.5
+    alpha = 0.5 # this makes the gray shading transparent 
   ) + 
   geom_col(position = "dodge") +
   geom_vline(
