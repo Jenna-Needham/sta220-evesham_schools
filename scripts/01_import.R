@@ -67,30 +67,17 @@ acs_evesham <- get_acs(
   filter(GEOID == "3400522110") |>
   mutate(Geography = "Evesham Township")
 
-# ACS: Marlton CDP ---------------------------------------------------------------------------------------
-acs_marlton <- get_acs(
-  geography = "place", 
-  state = "NJ", 
-  variables = acs_variables, 
-  year = 2024, 
-  survey = "acs5",
-  output = "wide"
-) |>
-  filter(GEOID == "3444100") |>
-  mutate(Geography = "Marlton CDP")
+# Combine the three places ---------------------------------------------------------------------------------------
 
-# Combine the four places ---------------------------------------------------------------------------------------
-
-# Stack the four tables on top of each other
+# Stack the three tables on top of each other
 
 acs_comparison <- bind_rows(
   acs_nj,
   acs_burlington,
-  acs_evesham,
-  acs_marlton
+  acs_evesham
 )
 
-# Three checks (expect four rows, one for each place)
+# Three checks (expect three rows, one for each place)
 
 dim(acs_comparison)
 names(acs_comparison)

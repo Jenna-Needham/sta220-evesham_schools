@@ -320,5 +320,5 @@ fig_growth
 ggsave("output/grade3_performance.png", fig_grade3, width = 10, height = 6)
 ggsave("output/grade4_performance.png", fig_grade4, width = 10, height = 6)
 ggsave("output/grade5_performance.png", fig_grade5, width = 10, height = 6)
-ggsave("output/student_growth.png", fig_growth, width = 8, height = 5)
+ggsave("output/student_growth.png", fig_growth, width = 10, height = 6)
 

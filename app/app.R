@@ -9,7 +9,7 @@ library(sf)
 
 # Load the data -------------------------------------------------------------
 
-# Codes stay text so leading zeros are not lost
+# Codes stay as text so leading zeros are not lost
 
 schools_merged <- read_csv(
   "data/schools_merged.csv",
@@ -22,7 +22,7 @@ growth_clean <- read_csv(
 )
 
 acs_comparison <- read_csv(
-  "data/acs_geographic_comparison_2024.csv",
+  "data/acs_comparison.csv",
   col_types = cols(GEOID = col_character())
 )
 
@@ -81,7 +81,7 @@ acs_map_long <- evesham_tracts |>
     )
   )
 
-# The same three estimates for New Jersey, Burlington County, Evesham Township, and Marlton
+# The same three estimates for New Jersey, Burlington County and Evesham Township
 # These are the benchmarks for the Map 2 caption 
 
 acs_benchmarks <- acs_comparison |>
@@ -202,7 +202,8 @@ server <- function(input, output) {
       ) +
       labs(
         title = "Evesham Township Is Located in Burlington County, New Jersey",
-        caption = "Source: U.S. Census Bureau, 2024 Cartographic Boundary Files."
+        caption = "Source: U.S. Census Bureau, 2024 Cartographic Boundary Files.",
+        alt = "Map of New Jersey's 21 counties. Burlington County is shaded blue, and Evesham Township is shaded orange within it."
       ) +
       theme_void()
     
@@ -214,6 +215,16 @@ server <- function(input, output) {
     
     map_data <- acs_map_long |>
       filter(variable == input$acs_variable)
+    
+    # Medians for New Jersey, Burlington County, and Evesham Township
+    
+    benchmarks <- acs_benchmarks |>
+      filter(variable == input$acs_variable)
+    
+    benchmark_text <- paste0(
+      benchmarks$Geography, ": ", scales::dollar(benchmarks$estimate), 
+      collapse = "; "
+    )
     
     ggplot(map_data) +
       geom_sf(aes(fill = value), color = "white") +
@@ -237,10 +248,23 @@ server <- function(input, output) {
       coord_sf(datum = NA) +
       labs(
         title = paste(input$acs_variable, "Across Evesham Census Tracts"),
-        caption = "Sources: U.S. Census Bureau, 2024 American Community Survey, five-year estimates (2020-2024); 2024 Cartographic Boundary Files.
-        Note that ACS estimates describe entire census tracts, even though the displayed boundaries are clipped to Evesham Township."
+        subtitle = paste0(
+          "Comparison: ",
+          benchmark_text
+        ),
+        caption = paste(
+          "Sources: U.S. Census Bureau, 2024 ACS five-year estimates (2020-2024); 2024 Cartographic Boundary Files."
+        ),
+        alt = paste0(
+          "Map of the census tracts in Evesham Township shaded by ", tolower(input$acs_variable), 
+          ". Darker blue shading means a higher estimate. The six elementary schools are labeled with black points."
+        )
       ) +
-      theme_void()
+      theme_void() +
+      theme(
+        plot.caption = element_text(hjust = 0.5),
+        plot.caption.position = "plot"
+      )
     
   })
   
@@ -257,8 +281,10 @@ server <- function(input, output) {
       ) |>
       ungroup() |>
       mutate(
-        school_name = reorder(school_name, avg_proficiency)
+        school_name = fct_reorder(school_name, avg_proficiency)
       )
+    
+    # The statewide rate for each subject
     
     state_lines <- fig_data |>
       distinct(subject, state_proficiency)
@@ -292,7 +318,11 @@ server <- function(input, output) {
         y = "Elementary School",
         caption = "Source: New Jersey Department of Education (NJDOE), 2024-2025 School Performance Reports
         Vertical benchmark lines represent the corresponding New Jersey statewide proficiency rates for the selected grade",
-        fill = "Subject"
+        fill = "Subject",
+        alt = paste0(
+          "Horizontal bar chart of ", input$pick, " ELA and Math proficiency. Each pair of bars is one of Evesham's six elementary schools, ",
+          "ordered from lowest to highest average. Dashed and dotted vertical lines mark the New Jersey statewide ELA and Math rates."
+        )
       )
     
   })
@@ -309,7 +339,7 @@ server <- function(input, output) {
       ) |>
       ungroup() |>
       mutate(
-        school_name = reorder(school_name, avg_growth)
+        school_name = fct_reorder(school_name, avg_growth)
       )
     
     ggplot(
@@ -346,9 +376,10 @@ server <- function(input, output) {
         increase in test scores. 
         
         Source: NJDOE, 2024-2025 School Performance Reports.",
-        fill = "Subject"
+        fill = "Subject",
+        alt = "Horizontal bar chart of median student growth percentiles in ELA and Math. Each pair of bars is one of Evesham's six elementary schools, 
+        ordered from lowest to highest average. A gray band marks the 35th to 65th percentile range, which NJDOE considers typical student growth. Dashed vertical lines mark the lower and upper boundaries of that range."
       )
-    
   })
 }
 
