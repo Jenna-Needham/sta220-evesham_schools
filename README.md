@@ -72,14 +72,14 @@ After downloading, place the file in its corresponding folder in the project dir
 
 The original Excel files are storied locally and not uploaded to GitHub. When using the repository on another computer, these files must be downloaded again and placed in the correct folders before running the import script. 
 
-You do not need the Excel files to run the scripts. The scripts read three manually prepared CSV files that are in /data (see the section: "Manually Preparing the Data" to learn more). You only need the Excel files if you want to repeat the manual steps to obtain the data. 
+You do not need the Excel files to run the scripts. The scripts read four manually prepared CSV files that are in /data (see the section: "Manually Preparing the Data" to learn more). You only need the Excel files if you want to repeat the manual steps to obtain the data. 
 
 ## How do I run the project? 
 
 1. Install R and these packages: install.packages(c("tidyverse", "tidycensus", "sf", "tigris", "shiny")). This project was made with R version 4.6.1 and tidyverse version 2.0.0. It also needs ggplot2 3.5.0 or newer.
 2. Set up a Census API key (see section "Census API Key Setup)
 3. OPen the .Rproj file in Rstudio and restart R (Session > Restart R).
-4. Run the scripts in order: scripts/01_import.R, 02_merge.R, 03_figure.R, and 04_maps.R.
+4. Run the scripts in order: scripts/01_import.R, 02_merge.R, 03_figures.R, and 04_maps.R.
 5. Open app/app.R and click "Run App" to see the dashboard 
 
 ### Census API Key Setup
@@ -95,7 +95,7 @@ census_api_key("YOUR_API_KEY_HERE", install = TRUE)
 3. Restart RStudio before running the import script 
 
 ## What does each script do? 
-- 01_import.R downloads the ACS data, reads the three manually prepared NJDOE CSV files, keeps only the "All Students" group, adds shortened school names, and saves the cleaned files in data/.
+- 01_import.R downloads the ACS data, reads the three manually prepared NJDOE CSV files, keeps only the "All Students" group, and saves the cleaned files in data/.
 - 02_merge.R combines the cleaned ELA and Math files into data/schools_merged.csv
 - 03_figure.R makes the figures saved in output/.
 - 04_maps.R downloads the Census boundary files, joins the ACS tract data to the tract shapes, and saves the map files (.gpkg).
@@ -176,7 +176,7 @@ These variables were stored in a vector named 'acs_variables' and passed into ea
 
 ### Geographic Data
 
-Four separate datasets were retrieved using 'get_acs()'. Each dataset used the 2024 ACS five-year estimates ('year = 2024', 'survey = 'acs5"'). These are the comparison medians shown in the caption of Map 2. 
+Four separate datasets were retrieved using 'get_acs()'. Each dataset used the 2024 ACS five-year estimates ('year = 2024', 'survey = 'acs5"'). These are the comparison medians shown in the subtitle of Map 2. 
 
 **1. New Jersey** 
 - Geography: State
