@@ -94,7 +94,6 @@ census_api_key("YOUR_API_KEY_HERE", install = TRUE)
 
 3. Restart RStudio before running the import script 
 
-
 ## What does each script do? 
 - 01_import.R downloads the ACS data, reads the three manually prepared NJDOE CSV files, keeps only the "All Students" group, adds shortened school names, and saves the cleaned files in data/.
 - 02_merge.R combines the cleaned ELA and Math files into data/schools_merged.csv
@@ -113,37 +112,58 @@ census_api_key("YOUR_API_KEY_HERE", install = TRUE)
 The following changes were made manually to prepare the NJDOE data for use in R. 
 
 ### ELA Data
-- Used the 'ELAPerformanceTest' worksheet
+- Used the 'ELAPerformanceByTest' sheet in Database_SchoolDetail
 - Removed the first three rows containing introductory/header information
 - Removed the final row which indicated the end of the worksheet
-- Changed all columns to lower snakecase (i.e. School Code to school_code)
+- Changed all columns to lower snakecase (e.g. School Code to school_code)
 - Filtered the data to include only the 2024-2025 school year
 - Filtered the data to include only grades 3, 4, and 5
-- Filtered the data to include only Evesham Township School District and its six elementary schools
-- Removed percentage signs and converted them to decimals (i.e. 75% to 0.75)
+- Filtered the data to include only Evesham Township School District (filtered column district_name (after converting to lower snakecase) and its six elementary schools (school_name)
+  - The schools are as follows: Helen L Beeler, Robert B Jaggard School, J Harold Van Zant, Marlton Elementary, Frances DeMasi Elementary School, and Richard L Rice School)
+- Removed percentage signs, so 68.4% became 68.4
+- Saved as a .csv
 
 ### Math Data
-- Used the 'MathPerformanceTest' worksheet
+- Used the 'MathPerformanceByTest' sheet in Database_SchoolDetail
 - Removed the first three rows containing introductory/header information
 - Removed the final row which indicated the end of the worksheet
 - Changed all columns to lower snakecase (i.e. School Code to school_code)
 - Filtered the data to include only the 2024-2025 school year
 - Filtered the data to include only grades 3, 4, and 5
-- Filtered the data to include only Evesham Township School District and its six elementary schools
-- Removed percentage signs and converted them to decimals (i.e. 75% to 0.75)
+- Filtered the data to include only Evesham Township School District (filtered column district_name (after converting to lower snakecase) and its six elementary schools (school_name)
+  - The schools are as follows: Helen L Beeler, Robert B Jaggard School, J Harold Van Zant, Marlton Elementary, Frances DeMasi Elementary School, and Richard L Rice School)
+- Removed percentage signs, so 68.4% became 68.4
+- Saved as a .csv
 
 ### Student Growth Trends Data
-- Used the 'MathPerformanceTest' worksheet
+- Used the 'StudentGrowthTrends' sheet in Database_SchoolDetail
 - Removed the first three rows containing introductory/header information
 - Removed the final row which indicated the end of the worksheet
 - Changed all columns to lower snakecase (i.e. School Code to school_code)
 - Filtered the data to include only the 2024-2025 school year
-- Filtered the data to include only grades 3, 4, and 5
-- Filtered the data to include only Evesham Township School District and its six elementary schools
+- Filtered the data to include only Evesham Township School District (filtered column district_name (after converting to lower snakecase) and its six elementary schools (school_name)
+  - The schools are as follows: Helen L Beeler, Robert B Jaggard School, J Harold Van Zant, Marlton Elementary, Frances DeMasi Elementary School, and Richard L Rice School)
+- Saved as a .csv
+
+### School Locations Data
+- Used the 'HeaderContact' sheet in Database_SchoolDetail
+- Removed the first three rows containing introductory/header information
+- Removed the final row which indicated the end of the worksheet
+- Changed all columns to lower snakecase (i.e. School Code to school_code)
+- Filtered the data to include only Evesham Township School District (filtered column district_name (after converting to lower snakecase) and its six elementary schools (school_name))
+  - The schools are as follows: Helen L Beeler, Robert B Jaggard School, J Harold Van Zant, Marlton Elementary, Frances DeMasi Elementary School, and Richard L Rice School)  
+- Kept the school_name, school_address, and city_state_zip and copied the street address and the city/state/zip into one cell for each school, separated by a comma (e.g. 60 Caldwell Ave/Marlton NJ 08053 becomes 60 Caldwell Ave, Marlton NJ 08053)
+
+Then: 
+- Opened the Census Geocoder, and then the tab titled, "Find Geographies Using One Line Address"
+- Entered each of the six addresses in the "One Line Address" box
+- Benchmark: Public_AR_Current, Vintage: ACS2024_Current
+- Copied the coordinates returned. X is the longitude and Y is the latitude
+- Saved as data/school_locations.csv: six rows with four variables (school_name, address, latitude, longitude)
 
 ## ACS Data
 
-The ACS data was retrieved and prepared in R using the 'tidycensus' package. The ACS did not need to be edited in Excel beforehand. It was cleaned using R code
+The ACS data was retrieved and prepared in R using the 'tidycensus' package. The ACS did not need to be edited in Excel beforehand. The R code keeps the three estimates and the rows for the places below. 
 
 ### Selecting Variables
 
@@ -152,11 +172,11 @@ Three variables were used for the analysis
 - 'B25077_001': Median value of owner-occupied housing units
 - 'B25064_001': Median gross rent
 
-These variables were stored in a vector named 'acs_variables' and passed into each 'get_acs()' function. The 'output = "wide"' argument was used to return said variables into wide format 
+These variables were stored in a vector named 'acs_variables' and passed into each 'get_acs()' function. The 'output = "wide"' argument was used to return one row per place, with an estimate column ending in E and a margin-of-error column ending in M for each variable.
 
 ### Geographic Data
 
-Four separate datasets were retrieved using 'get_acs()'. Each dataset used the 2024 ACS five-year estimates ('year = 2024', 'survey = 'acs5"'). 
+Four separate datasets were retrieved using 'get_acs()'. Each dataset used the 2024 ACS five-year estimates ('year = 2024', 'survey = 'acs5"'). These are the comparison medians shown in the caption of Map 2. 
 
 **1. New Jersey** 
 - Geography: State
@@ -179,19 +199,9 @@ Four separate datasets were retrieved using 'get_acs()'. Each dataset used the 2
 - Filtered the county subdivision dataset to keep only Evesham Township
 - Added a 'Geography' column to identify the dataset as "Evesham Township"
 
-**4. Marlton CDP** 
-- Geography: Place
-- State: NJ
-- GEOID: 3444100
-- Filtered the place dataset to keep only Marlton Census-Designated Place (CDP)
-- Added a 'Geography' column to identify the dataset as "Marlton CDP". 
+The three one-row tables are stacked into data/acs_comparison.csv (has three rows). 
 
-## School Location Data
+Census tracts for Burlington County were downloaded the same way and saved as data/acs_tracts.csv. Map 2 uses the tracts that intersect Evesham Township. ACS estimates describe the whole tract, including any part outside of the township. 
 
-The school location data was prepared using the full street addresses available in [INSERT SOURCE] 
-
-The six addresses were entered into the U.S. Census Bureau's Census Geocoder to obtain latitude and longitude coordinates. The resulting coordinates were organized into data/school_locations.csv, containing four variables: 
-- school_name
-- address
-- latitude
-- longitude
+## Who made it, and when was it last updated? 
+Jenna Needham, 12/11/2026
