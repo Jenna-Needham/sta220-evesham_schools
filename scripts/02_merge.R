@@ -90,6 +90,7 @@ anti_join(
 schools_merged <- ela |>
   select(
     school_code,
+    school_name,
     school_year,
     grade_test,
     ela_valid_scores = valid_scores_school,

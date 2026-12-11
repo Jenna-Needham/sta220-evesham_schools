@@ -109,7 +109,7 @@ ui <- fluidPage(
   
   # Map -----------------------------------------------------------------------
   
-  h3("Map 1. Community Characteristics Across Evesham Township Census Tracts"),
+  h3("Map 1. Neighborhood and Housing Characteristics Vary Across Evesham Census Tracts"),
   
   selectInput(
     inputId = "acs_variable",
@@ -130,7 +130,7 @@ ui <- fluidPage(
   
   # Figure 1 -----------------------------------------------------------------------
   
-  h3("Figure 1. ELA and Math Proficiency Rates Vary Across Evesham Elementary Schools and Grade Levels"),
+  h3("Figure 1. DeMasi and Jaggard Have the Highest ELA and Math Proficiency Rates Across Schools"),
   
   selectInput(
     inputId = "pick",
@@ -147,7 +147,7 @@ ui <- fluidPage(
   
   # Figure 2 -----------------------------------------------------------------------
   
-  h3("Figure 2. Student Growth Patterns Differ Between ELA and Math Across Evesham Elementary Schools"),
+  h3("Figure 2. DeMasi Has Higher Median Growth Percentiles Than Other Evesham Schools in ELA and Math"),
   plotOutput(outputId = "fig_2"),
   p("This figure compares school-level median student growth percentiles (mSGPs) in ELA and math across the six elementary schools. Growth is 
     only reported for grades 4 and 5 because a student needs a prior year's test score in order to calculate the percentile. Testing starts in Grade 3. 
@@ -213,7 +213,7 @@ server <- function(input, output) {
       ) +
       coord_sf(datum = NA) + # this removes latitude and longitude from the map
       labs(
-        title = paste(input$acs_variable, "Across Evesham Census Tracts"),
+        title = paste("Neighborhood and Housing Characteristics Vary Across Evesham Census Tracts"),
         subtitle = paste0(
           "Comparison: ",
           benchmark_text
@@ -278,7 +278,7 @@ server <- function(input, output) {
         breaks = seq(0, 100, 20)
       ) +
       labs(
-        title = paste(input$pick, "ELA and Math Proficiency Across Evesham Schools"),
+        title = paste(input$pick, "DeMasi and Jaggard Have the Highest ELA and Math Proficiency Rates Across Schools"),
         subtitle = "Schools are ordered by average ELA and Math proficiency.",
         x = "Students Meeting or Exceeding Expectations (%)",
         y = "Elementary School",
@@ -332,7 +332,7 @@ server <- function(input, output) {
         breaks = seq(0, 100, 20)
       ) +
       labs(
-        title = "Student Growth Patterns Differ Between ELA and Math Across Evesham Schools",
+        title = "DeMasi Has Higher Median Growth Percentiles Than Other Evesham Schools in ELA and Math",
         x = "Median Student Growth Percentile (mSGP)",
         y = "Elementary School",
         caption = "The dashed vertical lines represent the lower (35th percentile) and upper (65th percentile) boundaries 
