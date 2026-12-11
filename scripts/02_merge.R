@@ -55,7 +55,7 @@ summary(growth)
 
 # Key ----------------------------------------------------------------
 
-# Expect 0 rows: school_code, school_year, and grade_test should be unique.
+# Expect 0 rows: school_code, school_year, and grade_test should be unique
 
 ela |>
   count(school_code, school_year, grade_test) |>
@@ -80,8 +80,7 @@ anti_join(
 anti_join(
   math,
   ela,
-  by = c("school_code", "school_year", "grade_test")
-)
+   by = c("school_code", "school_year", "grade_test"))
 
 # The Merge --------------------------------------------------------------------
 
@@ -91,7 +90,6 @@ anti_join(
 schools_merged <- ela |>
   select(
     school_code,
-    school_name,
     school_year,
     grade_test,
     ela_valid_scores = valid_scores_school,

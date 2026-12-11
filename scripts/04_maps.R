@@ -3,7 +3,8 @@
 # This script downloads the Census boundary files, joins the ACS tract data to the tract 
 # shapes, and saves the map data. 
 
-# Run scripts/01_import.R first to create the cleaned ACS data (data/acs_tracts.csv) and school location data (data/school_locations.csv)
+# Run scripts/01_import.R first to create the cleaned ACS data (data/acs_tracts.csv)
+# data/school_locations.csv was made by hand, so no script creates it (see the README) 
 
 # Packages and Load the Data ---------------------------------------------------
 
@@ -73,6 +74,7 @@ acs_tracts <- read_csv(
 
 dim(burlington_tracts)
 names(burlington_tracts)
+summary(burlington_tracts)
 
 dim(acs_tracts)
 names(acs_tracts)
@@ -167,7 +169,7 @@ st_crs(schools_sf) == st_crs(evesham_tracts)
 
 # Create shortened school names for map labels (Map 2)
 
-# Short school names for the map labels (they match the figures)
+# Short school names for the map labels (for Map 2)
 schools_sf <- schools_sf |>
   mutate(
     school_label = case_when(

@@ -142,13 +142,13 @@ ui <- fluidPage(
   
   # Figure 1 -----------------------------------------------------------------------
   
+  h3("Figure 1. ELA and Math Proficiency Rates Vary Across Evesham Elementary Schools and Grade Levels"),
+  
   selectInput(
     inputId = "pick",
     label = "Select a grade:",
     choices = c("Grade 3", "Grade 4", "Grade 5")
   ),
-  
-  h3("Figure 1. ELA and Math Proficiency Rates Vary Across Evesham Elementary Schools and Grade Levels"),
   
   plotOutput(outputId = "fig_1"),
   
@@ -161,21 +161,27 @@ ui <- fluidPage(
   
   h3("Figure 2. Student Growth Patterns Differ Between ELA and Math Across Evesham Elementary Schools"),
   plotOutput(outputId = "fig_2"),
-  p("This figure compares school-level median student growth percentiles (mSGP) in ELA and math across the six elementary schools. The 
-    mSGP represents the median student growth percentile among students in a school and compares their academic progress with that of peers who had
-    similar prior test scores. This is not a percentage increase in test scores. The shaded area identifies NJDOE's typical student growth range, from the 
-    35th to the 65th percentile."),
+  p("This figure compares school-level median student growth percentiles (mSGPs) in ELA and math across the six elementary schools. Growth is 
+    only reported for grades 4 and 5 because a student needs a prior year's test score in order to calculate the percentile. Testing starts in Grade 3. 
+    A student's growth percentile compares their academic progress from one year to the next with that of peers who had similar prior test scores, and a school's mSGP is the 
+    middle value among its students' growth percentiles. In other words, half of a school's students had growth at or above that number."),
+    
+  p("NJDOE considers growth below 35 low, growth from 35 to 65 typical, and growth above 65 to be high, and the shaded area marks this range. Schools are ordered by the average of their 
+    ELA and math mSGPs. The dashed vertical lines mark the lower and upper boundaries of the typical growth range. Results reflect the 'All Students' group for the 2024-2025 school year."),
   
   h3("What this dashboard cannot tell you"),
-  p("The data used is able to provide school-level summaries of academic performance and student growth for the 
-    2024-2025 school year. However, the data does not provide information about individual student outcomes 
-    or explain the reasons for differences between the schools. The proficiency growth measures capture different 
-    aspects of student academic performance and should not be interpreted as a single measure of a school's 
-    quality. Plus, the student growth data is presented at the school level rather than by grade. Both datasets
-    only use the 'All Students' group, and does not provide comparisons between or across subgroups.")
   
-)
+  p("The dashboard provides school-level summaries of academic performance and student growth for the 2024-2025 school year. It describes what the data shows, but not why the schools differ, and
+    it does not provide information about individual student outcomes."),
 
+  p("Profiency and growth measure different aspects of student performance, and neither is a single measure of a school's quality. Growth is also only reported for each school as a whole and only for
+    grades 4 and 5."),
+  
+  p("The results come from a single school year, so the dashboard cannot show whether a school is improving/declining over time."),
+  
+  p("Map 2 shows census tracts, not school attendance zones, so it cannot tell you which school a child should attend.")
+
+)
 
 # The Server (how the figures are made) ----------------------------------------------------------
 
@@ -375,7 +381,7 @@ server <- function(input, output) {
         the median of students' individual growth percentile relative to peers with similar prior test scores. It is not a percentage 
         increase in test scores. 
         
-        Source: NJDOE, 2024-2025 School Performance Reports.",
+        Source: NJDOE, 2024-2025 School Performance Reports (ONLY Grades 4 and 5)",
         fill = "Subject",
         alt = "Horizontal bar chart of median student growth percentiles in ELA and Math. Each pair of bars is one of Evesham's six elementary schools, 
         ordered from lowest to highest average. A gray band marks the 35th to 65th percentile range, which NJDOE considers typical student growth. Dashed vertical lines mark the lower and upper boundaries of that range."

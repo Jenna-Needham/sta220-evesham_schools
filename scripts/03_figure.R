@@ -36,14 +36,12 @@ dim(growth_clean)
 names(growth_clean)
 summary(growth_clean)
 
-################################################################################
-############            FIGURE 1: PROFICIENCY DATA                          #########
-################################################################################
 
+# Figure 1: Proficiency Data ------------------------------------------------------------
 
 # Prepare the Proficiency Data ------------------------------------------------------------
 
-# One row per school, grade, and subject. Expect 36 rows (18 rows x 2 subjects) and 10 columns
+# One row per school, grade, and subject. Expect 36 rows (18 rows x 2 subjects) and 10 merged columns
 
 schools_long <- schools_merged |>
   pivot_longer(
@@ -53,7 +51,7 @@ schools_long <- schools_merged |>
   ) |>
   mutate(
     subject = ifelse(subject == "ela_proficient", "ELA", "Math"),
-    state_proficiency = if_else(subject == "ELA", ela_state, math_state)
+    state_proficiency = ifelse(subject == "ELA", ela_state, math_state)
 )
 
 # Check data
@@ -65,16 +63,18 @@ summary(schools_long)
 schools_long |>
   count(subject)
 
-# Create statewide benchmarks 
+# Create statewide benchmarks (expect 6 rows: 3 grades x 2 subjects)
 
 state_lines <- schools_long |>
   distinct(grade_test, subject, state_proficiency)
+
+state_lines
   
 
 # Figure 1, Grade 3 ------------------------------------------------------------
 
 # Schools are ordered by their average ELA and Math proficiency 
-# na.rm - TRUE only affects the ordering, and a result that NJDOE did not report stays as NA 
+# na.rm = TRUE only affects the ordering, and a result that NJDOE did not report stays as NA 
 # so the school has no bar for that subject 
 
 grade3 <- schools_long |>
@@ -226,9 +226,7 @@ fig_grade5 <- ggplot(
 fig_grade5
 
 
-################################################################################
-############            FIGURE 2: STUDENT GROWTH                            #########
-################################################################################
+# Figure 2: Student Growth ------------------------------------------------------------
 
 # Prepare the Data ------------------------------------------------------------
 
