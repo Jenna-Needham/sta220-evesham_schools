@@ -29,9 +29,6 @@ acs_comparison <- read_csv(
 
 # Load the map data ---------------------------------------------------------
 
-nj_counties <- read_sf("data/nj_counties.gpkg")
-burlington <- read_sf("data/burlington.gpkg")
-evesham <- read_sf("data/evesham.gpkg")
 evesham_tracts <- read_sf("data/evesham_tracts.gpkg")
 schools_sf <- read_sf("data/schools_sf.gpkg")
 
@@ -82,7 +79,7 @@ acs_map_long <- evesham_tracts |>
   )
 
 # The same three estimates for New Jersey, Burlington County and Evesham Township
-# These are the benchmarks for the Map 2 caption 
+# These are the benchmarks for the Map caption 
 
 acs_benchmarks <- acs_comparison |>
   pivot_longer(
@@ -110,18 +107,9 @@ ui <- fluidPage(
   p(HTML("<b>The decision:</b> How can Evesham Township families and residents compare school-level academic proficiency and student 
          growth across the township's six elementary schools and use geographic information to inform further questions about its education?")),
   
-  # Map 1  -----------------------------------------------------------------------
+  # Map -----------------------------------------------------------------------
   
-  h3("Map 1. Evesham Township's Location in New Jersey"),
-  
-  plotOutput(outputId = "map_1"),
-  
-  p("Evesham Township is highlighted in orange within Burlington County, which is highlighted in blue within New Jersey. This map provides 
-    geographic context for the community and school information presented in the dashboard."),
-  
-  # Map 2 -----------------------------------------------------------------------
-  
-  h3("Map 2. Community Characteristics Across Evesham Township Census Tracts"),
+  h3("Map 1. Community Characteristics Across Evesham Township Census Tracts"),
   
   selectInput(
     inputId = "acs_variable",
@@ -179,7 +167,7 @@ ui <- fluidPage(
   
   p("The results come from a single school year, so the dashboard cannot show whether a school is improving/declining over time."),
   
-  p("Map 2 shows census tracts, not school attendance zones, so it cannot tell you which school a child should attend.")
+  p("The map shows census tracts, not school attendance zones, so it cannot tell you which school a child should attend.")
 
 )
 
@@ -187,35 +175,7 @@ ui <- fluidPage(
 
 server <- function(input, output) {
   
-  # Map 1: New Jersey location map
-  
-  output$map_1 <- renderPlot({
-    
-    ggplot(nj_counties) +
-      geom_sf(
-        fill = "gray95",
-        color = "gray70"
-      ) +
-      geom_sf(
-        data = burlington,
-        fill = "lightblue",
-        color = "steelblue"
-      ) +
-      geom_sf(
-        data = evesham,
-        fill = "orange",
-        color = "darkorange"
-      ) +
-      labs(
-        title = "Evesham Township Is Located in Burlington County, New Jersey",
-        caption = "Source: U.S. Census Bureau, 2024 Cartographic Boundary Files.",
-        alt = "Map of New Jersey's 21 counties. Burlington County is shaded blue, and Evesham Township is shaded orange within it."
-      ) +
-      theme_void()
-    
-  })
-  
-  # Map 2: ACS Census Tract Data -----------------------------------------------
+  # Map: ACS Census Tract Data -----------------------------------------------
   
   output$map_2 <- renderPlot({
     

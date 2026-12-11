@@ -12,44 +12,23 @@ library(tidyverse)
 library(sf)
 library(tigris)
 
-# Map 1: New Jersey location ------------------------------------------------
 
-# Download New Jersey counties
+# Evesham Township boundary (used for Map) -------------------------------
 
-nj_counties <- counties(
+# Download New Jersey county subdivisions
+
+evesham <- county_subdivisions(
   state = "NJ",
   cb = TRUE,
   year = 2024
-)
-
-# Download New Jersey towns (Census calls them county subdivisions)
-
-nj_towns <- county_subdivisions(
-  state = "NJ",
-  cb = TRUE,
-  year = 2024
-)
-
-# Keep Burlington County
-
-burlington <- nj_counties |>
-  filter(GEOID == "34005")
-
-# Keep Evesham Township
-
-evesham <- nj_towns |>
+) |>
   filter(GEOID == "3400522110")
 
-# Check data (expect 21 counties and 1 row each for Burlington and Evesham)
-# A wrong GEOID will return 0 rows, so check the GEOID if you get 0 rows.
+# Check Evesham Township (expect 1 row)
 
-dim(nj_counties)
-dim(nj_towns)
-
-nrow(burlington)
 nrow(evesham)
 
-# Map 2: ACS census tracts --------------------------------------------------
+# Map: ACS census tracts --------------------------------------------------
 
 # Download Burlington County census tract boundaries
 
@@ -167,9 +146,9 @@ st_crs(schools_sf)
 st_crs(evesham_tracts)
 st_crs(schools_sf) == st_crs(evesham_tracts)
 
-# Create shortened school names for map labels (Map 2)
+# Create shortened school names for map labels
 
-# Short school names for the map labels (for Map 2)
+# Short school names for the map labels
 schools_sf <- schools_sf |>
   mutate(
     school_label = case_when(
@@ -190,21 +169,14 @@ schools_sf |>
   st_drop_geometry() |>
   select(school_name, school_label)
 
-################################################################################
-############                    SAVE MAP DATA                         ##########
-################################################################################
+# Save Map Data -----------------------------------------------
 
 # Save the geographic data for the dashboard
 
 # data/ is the project copy. app/data/ is the copy the Shiny app reads.
-st_write(nj_counties, "data/nj_counties.gpkg", delete_dsn = TRUE)
-st_write(burlington, "data/burlington.gpkg", delete_dsn = TRUE)
-st_write(evesham, "data/evesham.gpkg", delete_dsn = TRUE)
+
 st_write(evesham_tracts, "data/evesham_tracts.gpkg", delete_dsn = TRUE)
 st_write(schools_sf, "data/schools_sf.gpkg", delete_dsn = TRUE)
 
-st_write(nj_counties, "app/data/nj_counties.gpkg", delete_dsn = TRUE)
-st_write(burlington, "app/data/burlington.gpkg", delete_dsn = TRUE)
-st_write(evesham, "app/data/evesham.gpkg", delete_dsn = TRUE)
 st_write(evesham_tracts, "app/data/evesham_tracts.gpkg", delete_dsn = TRUE)
 st_write(schools_sf, "app/data/schools_sf.gpkg", delete_dsn = TRUE)
