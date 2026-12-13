@@ -44,9 +44,11 @@ schools_long <- schools_merged |>
   ) |>
   mutate(
     subject = ifelse(subject == "ela_proficient", "ELA", "Math"),
+    n = ifelse(subject == "ELA", ela_valid_scores, math_valid_scores),
     state_proficiency = ifelse(subject == "ELA", ela_state, math_state)
-)
+  )
     
+
 # Prepare Student Growth Data --------------------------------------------------
 
 growth_long <- growth_clean |>
@@ -260,6 +262,12 @@ server <- function(input, output) {
       aes(x = proficiency, y = school_name, fill = subject)
     ) +
       geom_col(position = "dodge") +
+      geom_text( # this adds n values to each proficient score for each grade
+        aes(label = paste0("n = ", n)),
+        position = position_dodge(width = 0.9),
+        hjust = -0.15,
+        size = 3
+      ) +
       geom_vline(
         data = state_lines,
         aes(
