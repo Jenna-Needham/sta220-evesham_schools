@@ -130,7 +130,6 @@ njdoe_ela <- read_csv(
   "data/njdoe_2024-2025_ela_performance_test.csv",
   col_types = cols(school_code = col_character())
 )
-
  
 # Three checks
 

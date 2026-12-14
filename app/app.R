@@ -103,11 +103,12 @@ ui <- fluidPage(
   
   titlePanel("Evesham Township Elementary Schools: Academic Performance, Student Growth, and Community Characteristics"),
   
-  p(HTML("<b>Audience:</b> Evesham Township families, residents, and community members interested in comparing elementary school 
-    performance and understanding local community characteristics")),
+  p(HTML("<b>Audience:</b> Evesham Township families, parents, residents, and community members who are interested in comparing
+         academic proficiency and student growth across the township's six public elementay schools and understanding local community 
+         characteristics.")),
   
-  p(HTML("<b>The decision:</b> How can Evesham Township families and residents compare school-level academic proficiency and student 
-         growth across the township's six elementary schools and use geographic information to inform further questions about its education?")),
+  p(HTML("<b>The decision:</b> How can Evesham Township families and residents use school-level academic proficiency and student growth 
+         results to compare the township's six elementary schools, while also exploring local community and housing characteristics?")),
   
   # Map -----------------------------------------------------------------------
   
@@ -221,7 +222,7 @@ server <- function(input, output) {
           benchmark_text
         ),
         caption = paste(
-          "Sources: U.S. Census Bureau, 2024 ACS five-year estimates (2020-2024); 2024 Cartographic Boundary Files."
+          "Sources: U.S. Census Bureau, 2024 ACS five-year estimates (2020-2024); 2024 Cartographic Boundary Files.\nCensus tract boundaries are clipped to Evesham Township for display, but the estimates represent the entire census tracts."
         ),
         alt = paste0(
           "Map of the census tracts in Evesham Township shaded by ", tolower(input$acs_variable), 
