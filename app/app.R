@@ -131,7 +131,7 @@ ui <- fluidPage(
     reflect the 'All Students' group for the 2024-2025 school year."),
   
   p(HTML("<b>Key Takeaways:</b> DeMasi leads in proficiency in Grades 4 and 5, while grade 3 results differ by subject. DeMasi has the highest proficiency
-  rates in both ELA and Math in Grades 4 and 5. In Grade 3, Jaggard has the highest ELA proficiency rate, while DeMasi has the highest Math proficiency rate. [ADD MORE]"),
+  rates in both ELA and Math in Grades 4 and 5. In Grade 3, Jaggard has the highest ELA proficiency rate, while DeMasi has the highest Math proficiency rate. [ADD MORE]")),
   
   # Figure 2 -----------------------------------------------------------------------
   
@@ -171,6 +171,12 @@ ui <- fluidPage(
   menu to view median household income, median owner-occupied home value, or median gross rent. Darker shading represents higher estimates, while 
   the black points and labels identify the locations of the six public elementary schools. Although the census tract shapes are clipped only for Evesham 
   Township, the ACS estimates describe the entire census tract, including any areas outside the township."),
+  
+  p(HTML("<b>Key Takeaways:</b> For median household income, darker shading appears in the southernmost and northeastern (near DeMasi) portions of 
+         the township, while areas near Van Zant and Beeler have the lightest shading. For median owner-occupied home value, most areas have 
+         consistent estimates close to the county and township average. However for median gross rent, most areas are consistent with the township
+         average. Across the township as a whole, most tracts are relatively consistent with the township average, however DeMasi tends to include
+         higher estimates, while Van Zant and Beeler have lower estimates.")),
  
   # Limitations -----------------------------------------------------------------------
    
