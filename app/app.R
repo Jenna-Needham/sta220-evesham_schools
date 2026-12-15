@@ -313,7 +313,7 @@ server <- function(input, output) {
         breaks = seq(0, 100, 20)
       ) +
       labs(
-        title = paste(input$pick, "DeMasi and Jaggard Have the Highest ELA and Math Proficiency Rates Across Schools"),
+        title = paste("DeMasi and Jaggard Have the Highest ELA and Math Proficiency Rates Across Schools"),
         subtitle = "Schools are ordered by average ELA and Math proficiency.",
         x = "Students Meeting or Exceeding Expectations (%)",
         y = "Elementary School",
