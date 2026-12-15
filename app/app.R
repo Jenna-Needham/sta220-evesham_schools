@@ -115,8 +115,6 @@ ui <- fluidPage(
   
   h3("Figure 1. DeMasi and Jaggard Have the Highest ELA and Math Proficiency Rates Across Schools"),
   
-  p("Select a grade to compare the percentage of students meeting or exceeding expectations in ELA and Math."),
-  
   selectInput(
     inputId = "pick",
     label = "Select a grade",
@@ -126,12 +124,17 @@ ui <- fluidPage(
   plotOutput(outputId = "fig_1"),
   
   p("This figure compares the percentage of students meeting or exceeding expectations in ELA and Math across
-    the six Evesham Township elementary schools for the selected grade level. The labels show the number of valid scores (n) contributing to each
-    school's proficiency rate. The vertical reference lines represent New Jersey's statewide proficiency rates for the selected grade and subject. Results 
-    reflect the 'All Students' group for the 2024-2025 school year."),
+    the six Evesham Township elementary schools for the selected grade level. Each bar represents the percentage of valid test scores meeting or exceeding expectations. The labels show the number of
+    valid scores (n) contributing to each school's proficiency rate. The vertical reference lines represent New Jersey's statewide proficiency rates for the selected grade and subject. Results reflect the 
+    'All Students' group for the 2024-2025 school year. The tests used were the New Jersey State Learning Assessment (NJSLA) and Dynamic Learning maps (DLM)."),
   
-  p(HTML("<b>Key Takeaways:</b> DeMasi leads in proficiency in Grades 4 and 5, while grade 3 results differ by subject. DeMasi has the highest proficiency
-  rates in both ELA and Math in Grades 4 and 5. In Grade 3, Jaggard has the highest ELA proficiency rate, while DeMasi has the highest Math proficiency rate. [ADD MORE]")),
+  p(HTML("<b>Key Takeaways:</b> The school with the highest proficiency rate depends on the grade and subject. In Grade 3, Jaggard has the highest ELA proficiency rate, while DeMasi
+         has the highest Math rate. In Grades 4 and 5, DeMasi has the highest rates in both subjects. This means that schools' relative performance changes depending on which grade and subject
+         are being examined.")),
+  
+  p("The statewide benchmark lines provide another point of comparison. A school can rank relatively high among the six schools but its performance should also be considered in relation to the corresponding
+    New Jersey benchmark. Most schools across grades and subjects fall close to the average, so while there may be differences between the schools, schools generally score close to the average benchmark. However, 
+    in Grade 5, some schools (notably Marlton Elementary) fall below the average."),
   
   # Figure 2 -----------------------------------------------------------------------
   
@@ -140,16 +143,16 @@ ui <- fluidPage(
   plotOutput(outputId = "fig_2"),
   
   p("This figure compares school-level median student growth percentiles (mSGPs) in ELA and math across the six elementary schools. Growth is 
-    only reported for grades 4 and 5 because a student needs a prior year's test score in order to calculate the percentile. Testing starts in Grade 3. 
+    only reported for grades 4 and 5 because a student needs a prior year's test score from the NJSLA in order to calculate the percentile. Testing starts in Grade 3. 
     A student's growth percentile compares their academic progress from one year to the next with that of peers who had similar prior test scores, and a school's mSGP is the 
     middle value among its students' growth percentiles. In other words, half of a school's students had growth at or above that number."),
     
   p("NJDOE considers growth below 35 low, growth from 35 to 65 typical, and growth above 65 to be high, and the shaded area marks this range. Schools are ordered by the average of their 
     ELA and math mSGPs. The dashed vertical lines mark the lower and upper boundaries of the typical growth range. Results reflect the 'All Students' group for the 2024-2025 school year."),
   
-  p(HTML("<b>Key Takeaways:</b> Most schools fall within the typical student growth range, however, DeMasi has the highest median growth percentiles
-  in both ELA and Math, but neither reaches the high-growth percentile. Eleven of the twelve school + subject results fall within the NJDOE's typical
-  range (35th to 65th percentiles). Richard L Rice's ELA result falls below that range.")),
+  p(HTML("<b>Key Takeaways:</b> DeMasi has the highest median growth percentiles, but no school reaches the high-growth range. 11 of the 12 school-subject results
+         fall within NJDOE's typical range of the 35th to 65th percentiles. Richard L. Rice's ELA result is the only one below that range, while none of the schools' results
+         exceeds the 65th percentile. Most schools are within the typical range, despite different proficiency scores.")),
   
   # Map -----------------------------------------------------------------------
   
@@ -172,7 +175,7 @@ ui <- fluidPage(
   the black points and labels identify the locations of the six public elementary schools. Although the census tract shapes are clipped only for Evesham 
   Township, the ACS estimates describe the entire census tract, including any areas outside the township."),
   
-  p(HTML("<b>Key Takeaways:</b> For median household income, darker shading appears in the southernmost and northeastern (near DeMasi) portions of 
+  p(HTML("<b>Key Takeaways:</b> For median household income, darker shading appears in the southernmost and northeastern portions (near DeMasi) of 
          the township, while areas near Van Zant and Beeler have the lightest shading. For median owner-occupied home value, most areas have 
          consistent estimates close to the county and township average. However for median gross rent, most areas are consistent with the township
          average. Across the township as a whole, most tracts are relatively consistent with the township average, however DeMasi tends to include
@@ -185,12 +188,15 @@ ui <- fluidPage(
   p("The dashboard provides school-level summaries of academic performance and student growth for the 2024-2025 school year. It describes what the data shows, but not why the schools differ, and
     it does not provide information about individual student outcomes."),
 
-  p("Proficiency and growth measure different aspects of student performance, and neither is a single measure of a school's quality. Growth is also only reported for each school as a whole and only for
-    grades 4 and 5."),
+  p("Proficiency and growth measure different aspects of student performance, and neither is a single measure of a school's quality. Proficiency is measured using the NJSLA and DLM, while growth rates are measured
+  using the NJSLA in comparison to peers' and the student's prior NJSLA score. Growth is also only reported for each school as a whole and only for
+    Grades 4 and 5, and the NJDOE does not provide the number of student scores that contribute to the median."),
   
-  p("The results come from a single school year, so the dashboard cannot show whether a school is improving/declining over time."),
+  p("The results come from a single school year, so the dashboard cannot show whether a school is improving/declining over time. They also reflect the 'All Students' group and do not show whether performance
+    differs across student demographic groups."),
   
-  p("The map shows census tracts, not school attendance zones, so it cannot tell you which school a child should attend.")
+  p("The map displays census tracts rather than school attendance zones, so it cannot identify which school a child should attend, and the estimates should not be interpreted as characteristics of individual households or 
+    school communities.")
 
 )
 
@@ -361,7 +367,8 @@ server <- function(input, output) {
         breaks = seq(0, 100, 20)
       ) +
       labs(
-        title = "DeMasi Has Higher Median Growth Percentiles Than Other Evesham Schools in ELA and Math",
+        title = "DeMasi Has the Highest Growth Percentiles, but No School Reaches the High-Growth Range",
+        subtitle = "Schools are ordered by highest growth percentile.",
         x = "Median Student Growth Percentile (mSGP)",
         y = "Elementary School",
         caption = "The dashed vertical lines represent the lower (35th percentile) and upper (65th percentile) boundaries 
