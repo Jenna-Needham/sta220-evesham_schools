@@ -147,12 +147,12 @@ ui <- fluidPage(
     A student's growth percentile compares their academic progress from one year to the next with that of peers who had similar prior test scores, and a school's mSGP is the 
     middle value among its students' growth percentiles. In other words, half of a school's students had growth at or above that number."),
     
-  p("NJDOE considers growth below 35 low, growth from 35 to 65 typical, and growth above 65 to be high, and the shaded area marks this range. Schools are ordered by the average of their 
+  p("NJDOE considers growth below 35 low, growth from 35 to 64 typical, and growth 65 or above to be high, and the shaded area marks this range. Schools are ordered by the average of their 
     ELA and math mSGPs. The dashed vertical lines mark the lower and upper boundaries of the typical growth range. Results reflect the 'All Students' group for the 2024-2025 school year."),
   
   p(HTML("<b>Key Takeaways:</b> DeMasi has the highest median growth percentiles, but no school reaches the high-growth range. 11 of the 12 school-subject results
-         fall within NJDOE's typical range of the 35th to 65th percentiles. Richard L. Rice's ELA result is the only one below that range, while none of the schools' results
-         exceeds the 65th percentile. Most schools are within the typical range, despite different proficiency scores.")),
+         fall within NJDOE's typical range of the 35th to 64th percentiles. Richard L. Rice's ELA result is the only one below that range, while none of the schools' results
+         exceeds the 64th percentile. Most schools are within the typical range, despite different proficiency scores.")),
   
   # Map -----------------------------------------------------------------------
   
@@ -350,7 +350,7 @@ server <- function(input, output) {
       annotate(
         "rect",
         xmin = 35,
-        xmax = 65,
+        xmax = 64,
         ymin = -Inf,
         ymax = Inf,
         fill = "gray85",
@@ -358,7 +358,7 @@ server <- function(input, output) {
       ) +
       geom_col(position = "dodge") +
       geom_vline(
-        xintercept = c(35, 65),
+        xintercept = c(35, 64),
         linetype = "dashed",
         color = "gray40"
       ) +
@@ -371,8 +371,8 @@ server <- function(input, output) {
         subtitle = "Schools are ordered by highest growth percentile.",
         x = "Median Student Growth Percentile (mSGP)",
         y = "Elementary School",
-        caption = "The dashed vertical lines represent the lower (35th percentile) and upper (65th percentile) boundaries 
-        of NJDOE's typical student growth range, represented by the shaded area (35th-65th percentiles). Values below this range
+        caption = "The dashed vertical lines represent the lower (35th percentile) and upper (64th percentile) boundaries 
+        of NJDOE's typical student growth range, represented by the shaded area (35th-64th percentiles). Values below this range
         indicate lower student growth relative to peers, while values above this range indicate higher student growth. The mSGP is
         the median of students' individual growth percentile relative to peers with similar prior test scores. It is not a percentage 
         increase in test scores. 
@@ -380,7 +380,7 @@ server <- function(input, output) {
         Source: NJDOE, 2024-2025 School Performance Reports (ONLY Grades 4 and 5)",
         fill = "Subject",
         alt = "Horizontal bar chart of median student growth percentiles in ELA and Math. Each pair of bars is one of Evesham's six elementary schools, 
-        ordered from lowest to highest average. A gray band marks the 35th to 65th percentile range, which NJDOE considers typical student growth. Dashed vertical lines mark the lower and upper boundaries of that range."
+        ordered from lowest to highest average. A gray band marks the 35th to 64th percentile range, which NJDOE considers typical student growth. Dashed vertical lines mark the lower and upper boundaries of that range."
       )
   })
 }
