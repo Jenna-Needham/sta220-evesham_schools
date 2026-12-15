@@ -109,6 +109,47 @@ ui <- fluidPage(
   
   p(HTML("<b>The decision:</b> How can Evesham Township families and residents use school-level academic proficiency and student growth 
          results to compare the township's six elementary schools, while also exploring local community and housing characteristics?")),
+
+  
+  # Figure 1 -----------------------------------------------------------------------
+  
+  h3("Figure 1. DeMasi and Jaggard Have the Highest ELA and Math Proficiency Rates Across Schools"),
+  
+  p("Select a grade to compare the percentage of students meeting or exceeding expectations in ELA and Math."),
+  
+  selectInput(
+    inputId = "pick",
+    label = "Select a grade",
+    choices = c("Grade 3", "Grade 4", "Grade 5")
+  ),
+  
+  plotOutput(outputId = "fig_1"),
+  
+  p("This figure compares the percentage of students meeting or exceeding expectations in ELA and Math across
+    the six Evesham Township elementary schools for the selected grade level. The labels show the number of valid scores (n) contributing to each
+    school's proficiency rate. The vertical reference lines represent New Jersey's statewide proficiency rates for the selected grade and subject. Results 
+    reflect the 'All Students' group for the 2024-2025 school year."),
+  
+  p(HTML("<b>Key Takeaways:</b> DeMasi leads in proficiency in Grades 4 and 5, while grade 3 results differ by subject. DeMasi has the highest proficiency
+  rates in both ELA and Math in Grades 4 and 5. In Grade 3, Jaggard has the highest ELA proficiency rate, while DeMasi has the highest Math proficiency rate. [ADD MORE]"),
+  
+  # Figure 2 -----------------------------------------------------------------------
+  
+  h3("Figure 2. DeMasi Has Higher Median Growth Percentiles Than Other Evesham Schools in ELA and Math"),
+  
+  plotOutput(outputId = "fig_2"),
+  
+  p("This figure compares school-level median student growth percentiles (mSGPs) in ELA and math across the six elementary schools. Growth is 
+    only reported for grades 4 and 5 because a student needs a prior year's test score in order to calculate the percentile. Testing starts in Grade 3. 
+    A student's growth percentile compares their academic progress from one year to the next with that of peers who had similar prior test scores, and a school's mSGP is the 
+    middle value among its students' growth percentiles. In other words, half of a school's students had growth at or above that number."),
+    
+  p("NJDOE considers growth below 35 low, growth from 35 to 65 typical, and growth above 65 to be high, and the shaded area marks this range. Schools are ordered by the average of their 
+    ELA and math mSGPs. The dashed vertical lines mark the lower and upper boundaries of the typical growth range. Results reflect the 'All Students' group for the 2024-2025 school year."),
+  
+  p(HTML("<b>Key Takeaways:</b> Most schools fall within the typical student growth range, however, DeMasi has the highest median growth percentiles
+  in both ELA and Math, but neither reaches the high-growth percentile. Eleven of the twelve school + subject results fall within the NJDOE's typical
+  range (35th to 65th percentiles). Richard L Rice's ELA result falls below that range.")),
   
   # Map -----------------------------------------------------------------------
   
@@ -130,42 +171,15 @@ ui <- fluidPage(
   menu to view median household income, median owner-occupied home value, or median gross rent. Darker shading represents higher estimates, while 
   the black points and labels identify the locations of the six public elementary schools. Although the census tract shapes are clipped only for Evesham 
   Township, the ACS estimates describe the entire census tract, including any areas outside the township."),
-  
-  # Figure 1 -----------------------------------------------------------------------
-  
-  h3("Figure 1. DeMasi and Jaggard Have the Highest ELA and Math Proficiency Rates Across Schools"),
-  
-  selectInput(
-    inputId = "pick",
-    label = "Select a grade:",
-    choices = c("Grade 3", "Grade 4", "Grade 5")
-  ),
-  
-  plotOutput(outputId = "fig_1"),
-  
-  p("This figure compares the percentage of students meeting or exceeding expectations in ELA and Math across
-    the six Evesham Township elementary schools for the selected grade level. The dashed vertical line represents
-    statewide ELA proficiency, while the dotted vertical line represents statewide Math proficiency. Results reflect the
-    'All Students' group for the 2024-2025 school year."),
-  
-  # Figure 2 -----------------------------------------------------------------------
-  
-  h3("Figure 2. DeMasi Has Higher Median Growth Percentiles Than Other Evesham Schools in ELA and Math"),
-  plotOutput(outputId = "fig_2"),
-  p("This figure compares school-level median student growth percentiles (mSGPs) in ELA and math across the six elementary schools. Growth is 
-    only reported for grades 4 and 5 because a student needs a prior year's test score in order to calculate the percentile. Testing starts in Grade 3. 
-    A student's growth percentile compares their academic progress from one year to the next with that of peers who had similar prior test scores, and a school's mSGP is the 
-    middle value among its students' growth percentiles. In other words, half of a school's students had growth at or above that number."),
-    
-  p("NJDOE considers growth below 35 low, growth from 35 to 65 typical, and growth above 65 to be high, and the shaded area marks this range. Schools are ordered by the average of their 
-    ELA and math mSGPs. The dashed vertical lines mark the lower and upper boundaries of the typical growth range. Results reflect the 'All Students' group for the 2024-2025 school year."),
-  
+ 
+  # Limitations -----------------------------------------------------------------------
+   
   h3("What this dashboard cannot tell you"),
   
   p("The dashboard provides school-level summaries of academic performance and student growth for the 2024-2025 school year. It describes what the data shows, but not why the schools differ, and
     it does not provide information about individual student outcomes."),
 
-  p("Profiency and growth measure different aspects of student performance, and neither is a single measure of a school's quality. Growth is also only reported for each school as a whole and only for
+  p("Proficiency and growth measure different aspects of student performance, and neither is a single measure of a school's quality. Growth is also only reported for each school as a whole and only for
     grades 4 and 5."),
   
   p("The results come from a single school year, so the dashboard cannot show whether a school is improving/declining over time."),
