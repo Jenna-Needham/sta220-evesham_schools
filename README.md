@@ -2,15 +2,21 @@
 
 ## What is this?
 
-This project is an interactive dashboard examining educational outcomes across the six elementary schools in Evesham Township, New Jersey (Helen L. Beeler Elementary, Robert B. Jaggard Elementary, J. Harold Van Zant Elementary, Marlton Elementary, Frances S. DeMasi Elementary, and Richard L. Rice Elementary). 
+This project is an interactive dashboard examining educational outcomes across the six elementary schools in Evesham Township, New Jersey:
+- Helen L. Beeler Elementary School
+- Frances S. DeMasi Elementary School
+- Robert B. Jaggard Elementary School
+- Marlton Elementary School
+- Richard L. Rice Elementary School
+- J. Harold Van Zant Elementary School
 
 The dashboard compares these schools using data from the New Jersey Department of Education (NJDOE), including English Language Arts (ELA) and math proficiency and student growth. It also contains selected community and housing characteristics across census tracts that intersect Evesham Township to provide additional geographic context. 
 
 **The town:** Evesham Township, Burlington County, New Jersey
 
-**The audience:** includes Evesham Township families and residents interested in understanding local elementary school performance and community characteristics. 
+**The audience:** includes Evesham Township families, community members, and residents interested in understanding local elementary school performance and community characteristics. 
 
-**The decision:** How can Evesham Township families and residents compare school-level academic proficiency and student growth across the township's six elementary schools and use geographic information to inform further questions about its education?
+**The decision:** How can Evesham Township families and residents use school-level academic proficiency and student growth results to compare the township's six elementary schools, while also exploring local community and housing characteristics?
 
 ## Where did the data come from? 
 
@@ -25,27 +31,31 @@ File downloaded:
 Source
 - [NJDOE School Performance Reports - Downloadable Data](https://www.nj.gov/education/spr/download/). 
 
-The School database provides the school-level information that is used to compare the six elementary schools. Each school row has the statewide rate, which is used as the benchmark line in Figure 1. 
+The NJDOE provides official, comparable school-level assessment and student growth information, along with statewide benchmarks. The following worksheets from the doenloadable Excel database were used: 
+- ELAPerformanceByTest
+- MathPerformanceByTest
+- StudentGrowthTrends
+- HeaderContact
 
 ### Source 2: U.S. Census Bureau
 
 Agency: U.S. Census Bureau 
 Dataset: 2024 American Community Survey (ACS) 5-Year Estimates (2020-2024)
 Data year: 2020-2024 (five-year estimates) 
-Data Collection: Census API accessed through the 'tidycensus' package in R. There is no raw file; scripts/01_import.R downloads the data
+Data Collection: Census API accessed through the 'tidycensus' package in R
 Downloaded: 11/2/2026
 Sources: 
 - [U.S. Census Bureau - 2024 ACS 5-Year Data](https://www.census.gov/data/developers/data-sets/acs-5year/2024.html).
 - [Census API Key Registration](https://api.census.gov/data/key_signup.html).
 
-The U.S. Census Bureau is the source of the original data. Any analysis, interpretations, or conclusions drawn from these data are the sole responsibility of the project author and do not necessarily represent the views of the U.S. Census Bureau.
+The original Census Bureau data and any analyses drawn from it are the responsibility of the project author and do not represent the views of the U.S. Census Bureau. 
 
 ### Source 3: U.S. Census Bureau - 2024 Cartographic Boundary Files 
 
 Agency: U.S. Census Bureau 
 Dataset: 2024 Cartographic Boundary Files (counties, county subdivisions, and census tracts)
 Data year: 2024
-Data Collection: Geographic boundary data was accessed using the 'tigris' package in R. There is no raw file for this source. scripts/04_maps.R downloads it
+Data Collection: Geographic boundary data was accessed using the 'tigris' package in R
 Downloaded: 12/09/2026
 Source: 
 - [U.S. Census Bureau - Cartographic Boundary Files](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html)
@@ -65,20 +75,33 @@ Source:
 
 The original NJDOE Excel file is too large to store in this GitHub repository. The Database_SchoolDetail is 322 MiB.
 
-To obtain the file, [go to the NJDOE School Performance Downloadable Data](https://www.nj.gov/education/spr/download/) and choose the 2024-2025 School Year. Then, choose the Excel file named "School" next to 2024-2025 Performance Reports Database - Excel. 
+The manually prepared NJDOE CSV files needed by the scripts are included in data/. Therefore, you do not need to download the original Excel database to run the existing scripts or open the dashboard.
+
+If you want to repeat the original manual data cleaning, [go to the NJDOE School Performance Downloadable Data](https://www.nj.gov/education/spr/download/) and choose the 2024-2025 School Year. Then, choose the Excel file named "School" next to 2024-2025 Performance Reports Database - Excel. 
 
 After downloading, place the file in its corresponding folder in the project directory: 
-- 'data/njdoe_2024-2025_school/'
+- 'data/njdoe_2024-2025_school/' 
 
-The original Excel files are storied locally and not uploaded to GitHub. When using the repository on another computer, these files must be downloaded again and placed in the correct folders before running the import script. 
-
-You do not need the Excel files to run the scripts. The scripts read four manually prepared CSV files that are in /data (see the section: "Manually Preparing the Data" to learn more). You only need the Excel files if you want to repeat the manual steps to obtain the data. 
+See the section: "Manually Preparing the Data" to learn more about cleaning the data. You only need the Excel files if you want to repeat the manual steps to obtain the data. 
 
 ## How do I run the project? 
 
+There are two ways to use this project, depending on whether you want to run the existing dashboard or fully reproduce the entire data-preparation process. 
+
+## Option 1: Run the Shiny Dashboard
+
+**You do not need a Census API key to run the dashboard.** The repository includes the prepared datasets and geographic files required by the app in app/data/. 
+
+1. Install R and RStudio. This project was made with R version 4.6.1 and tidyverse version 2.0.0. It also needs ggplot2 3.5.0 or newer.
+2. Install the required packages: install.packages(c("shiny", "tidyverse", "sf"))
+3. Open the .Rproj file in RStudio and restart R (Session > Restart R).
+4. Open app/app.R and select Run App.
+
+## Option 2: Reproduce the Data and Figures
+
 1. Install R and these packages: install.packages(c("tidyverse", "tidycensus", "sf", "tigris", "shiny")). This project was made with R version 4.6.1 and tidyverse version 2.0.0. It also needs ggplot2 3.5.0 or newer.
 2. Set up a Census API key (see section "Census API Key Setup)
-3. OPen the .Rproj file in Rstudio and restart R (Session > Restart R).
+3. Open the .Rproj file in Rstudio and restart R (Session > Restart R).
 4. Run the scripts in order: scripts/01_import.R, 02_merge.R, 03_figures.R, and 04_maps.R.
 5. Open app/app.R and click "Run App" to see the dashboard 
 
@@ -105,7 +128,10 @@ census_api_key("YOUR_API_KEY_HERE", install = TRUE)
 - data/ contains the manually prepared NJDOE CSV files, school_locations.csv, and the cleaned and merged files made by the scripts. The original NJDOE Excel files are kept on a local computer but are not on GitHub (because of the large file size)
 - scripts/ contain all the R scripts, and are meant to be run in order by number
 - output/ contains the figures made by 03_figures.R
-- app/ contains the Shiny dashboard. app/data/ holds copies of only the files that the app reads (the scripts write said files)
+- app/ contains the Shiny dashboard (ap.R), manifest.json and the rsconnect/ folder
+  - manifest.json lists the R packages needed to run the dashboard when published online
+  - rsconnect/ stores information about the dashboard's online publication so it can be updated/published again
+  - app/data/ contains copies of the prepared CSV and geographic files used to create the dashboard (this also allows the dashboard to run without downloading the ACS data
 
 ## Manually Preparing the Data
 
@@ -204,4 +230,4 @@ The three one-row tables are stacked into data/acs_comparison.csv (has three row
 Census tracts for Burlington County were downloaded the same way and saved as data/acs_tracts.csv. Map 2 uses the tracts that intersect Evesham Township. ACS estimates describe the whole tract, including any part outside of the township. 
 
 ## Who made it, and when was it last updated? 
-Jenna Needham, 12/11/2026
+Jenna Needham, 12/15/2026
